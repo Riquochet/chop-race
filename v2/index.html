@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'b160401c61';</script>
+<script>window.CHOP_V2 = '542e443561';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -235,8 +235,6 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .pr{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px}
 .ps{align-self:start;justify-self:end;width:7px;height:7px;margin:7px -3px 0 0;border-radius:50%;box-sizing:border-box}   /* small, hard against the text */
 .ps.in{background:#e0393a;box-shadow:0 0 0 2px color-mix(in srgb,#e0393a 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
-.ps.post{width:8px;height:4.5px;margin-top:6px;border-radius:0;border-left:1.5px solid var(--chop-muted);border-bottom:1.5px solid var(--chop-muted);transform:rotate(-45deg)}
-.ps.pre{border:1.5px solid var(--chop-muted)}
 @media (prefers-reduced-motion:reduce){.ps.in{animation:none}}
 .tm.open>.tmh .car,.gm.open>.gmh>.car{transform:rotate(90deg)}
 .gmh>.car{grid-column:1;grid-row:1;align-self:center}
@@ -866,9 +864,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var who = '<span class="pos"' + (barC ? ' style="color:' + barC + '"' : "") + ">" + (r.flex ? "FLEX " : "") + esc(r.pos || "") + "</span> <b>" + esc(r.name) + "</b> " + (ctx.charAt(0) === "t" && r.game && r.club && !hide ? '<button type="button" class="cb" data-act="club" data-k="' + esc(r.id) + '" data-g="' + esc(gameName(r)) + '" title="Go to ' + esc(gameName(r)) + '" style="color:' + clubColor(r.club) + '">' + esc(r.club) + "</button>" : '<span class="cb" style="color:' + clubColor(r.club) + '">' + esc(r.club || "FA") + "</span>") + ' <span class="no">#' + esc(r.num) + "</span>" +
       (opt.team ? " " + teamTag(opt.team) : "") + (opt.benchTag && bench ? " " + tag("BENCH", "bench") : "") + (hide || !statusShown(r) ? "" : " " + statusTag(r));
     var cls = "pr" + (bench ? " bench" : "") + (gst === "pre" ? " unplayed" : "") + (opt.cls ? " " + opt.cls : "");
-    // At the left of the row, where he stands in his game: red pulsing dot = playing now, check = done, ring = yet to play.
-    var mk = !r.game || outThisWeek(r) ? "" : gst === "in" ? "in" : gst === "post" ? "post" : "pre";
-    var mark = mk ? '<span class="ps ' + mk + '" title="' + {"in": "In his game now", post: "His game is over", pre: "Yet to play"}[mk] + '"></span>' : "<span></span>";
+    // At the left of the row: a red pulsing dot while he is in his game.
+    var mark = r.game && !outThisWeek(r) && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : "<span></span>";
     if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '"><span></span><div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
     var nums = "";
     if (!outThisWeek(r)) {
