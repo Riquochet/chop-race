@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '542e443561';</script>
+<script>window.CHOP_V2 = '63a5956f8d';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -253,6 +253,8 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .pr4{font-size:.72rem;color:var(--chop-muted);margin-top:5px;display:grid;grid-template-columns:auto 1fr;gap:1px 10px}
 .pr4 b{color:var(--chop-fg);font-weight:600}
 .sub{font-size:.72rem;font-weight:600;color:var(--chop-muted);margin:10px 0 2px}
+/* The Bench heading: a hairline runs from the word to the right edge. */
+.sub.bh{display:flex;align-items:center;gap:8px}.sub.bh::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--chop-muted) 40%,transparent)}
 .sub .nf{float:right;font-size:.68rem;font-weight:400}   /* the first team line in a game carries the column heads */
 /* games */
 .gm{border:1px solid transparent;border-radius:12px;margin:6px 0;background:var(--chop-panel)}
@@ -1312,7 +1314,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       h += '<div class="plh"><span>Starters</span><span>' + numsHead(R.rows) + "</span></div>";
       R.rows.forEach(function (r) {
         var isBench = r.slot !== "START";
-        if (isBench && !bench) { h += '<div class="sub in">Bench</div>'; bench = true; }
+        if (isBench && !bench) { h += '<div class="sub in bh">Bench</div>'; bench = true; }
         h += playerRow(r, "t:" + t.team, top);
       });
       var tc = teamChart(t.team, w - 32); if (tc) h += '<div class="inch">' + tc + "</div>";
