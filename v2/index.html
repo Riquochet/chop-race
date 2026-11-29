@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '63a5956f8d';</script>
+<script>window.CHOP_V2 = '98d76e5fab';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -831,15 +831,11 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (g.st === "pre") return (ctx === "g" ? "" : clockHTML(g, !roomy()) + BUL) + hardHTML(r);
     if (ctx === "g" || goneOut(r)) return "";         // the card's own header has the clock, the ball and the score
     var h = g.st === "post" ? tag("FINAL", "gray") : clockHTML(g);
+    if (g.st === "in" && g.pts != null) h += ' <span class="sc">' + finalScore(r) + "</span>";   // under way: the score sits beside the clock, as it does beside FINAL
     if (g.st === "in" && g.poss && g.poss.club === r.club) h += BUL + ballHTML(g.poss);
     else if (g.st === "in" && g.kickoff) h += BUL + kickHTML(g.kickoff);
     if (g.st === "post" && g.pts != null) h += ' <span class="sc">' + finalScore(r) + "</span>";   // over: the score sits beside FINAL
     return h;
-  }
-  function gameScore(r, ctx) {                         // a game under way: its score, the leader first, at the right of his game line
-    var g = r.game;
-    if (!g || g.st !== "in" || g.pts == null || ctx === "g" || goneOut(r) || outThisWeek(r)) return "";
-    return '<span class="sc">' + finalScore(r) + "</span>";
   }
 
   // ---------- one player's row, the same everywhere ----------
@@ -883,8 +879,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (sub) bits.push("<span>" + dots(sub) + "</span>");
     if (r.bye) bits.push(tag(r.bye, "blue", "Bye in week " + r.bye));
     var hardBar = gst === "pre" && r.hard && !outThisWeek(r) ? '<span class="hm" title="' + ordinal(r.hard) + " of 32 against " + esc(r.pos) + 's: 1st hardest (red), 32nd easiest (green)"><i class="line"></i><i class="mark" style="left:calc(3.5px + (100% - 7px) * ' + ((r.hard - 1) / 31).toFixed(3) + ')"></i></span>' : "";
-    var began = !!gst && gst !== "pre" && !outThisWeek(r), gs = gameScore(r, ctx.charAt(0));
-    var right = began ? gs : bits.join(BUL);          // once his game starts the score is at the right, and the pre-game data moves into the roll-down
+    var began = !!gst && gst !== "pre" && !outThisWeek(r);
+    var right = began ? "" : bits.join(BUL);          // once his game starts the score sits beside the clock (gameBit), and the pre-game data moves into the roll-down
     // Before kickoff the two sides trade places: what is known about him at the left, his game and how hard it is at the right.
     if (right || gb) l3 = '<div class="pr3">' + (!began && right ? '<span class="l">' + right + "</span>" : "") + (gb ? '<span class="l' + (began ? "" : " rt") + '"><span class="gmx">' + gb + "</span>" + hardBar + "</span>" : "") + (began && right ? '<span class="r">' + right + "</span>" : "") + "</div>";
     if (open) {
