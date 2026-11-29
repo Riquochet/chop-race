@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '0ff4336233';</script>
+<script>window.CHOP_V2 = 'b160401c61';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -233,9 +233,9 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 /* a dim caret at the left of every team and game; it turns down when open. Players have none, but sit in the same column, so everything under a row lines up with its bar. */
 .car{display:block;width:0;height:0;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent color-mix(in srgb,var(--chop-fg) 24%,transparent);transition:transform .15s;flex:none;justify-self:start}
 .pr{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px}
-.ps{align-self:start;justify-self:center;width:9px;height:9px;margin-top:6px;border-radius:50%;box-sizing:border-box}
-.ps.in{background:#e0393a;box-shadow:0 0 0 3px color-mix(in srgb,#e0393a 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
-.ps.post{width:10px;height:6px;margin-top:5px;border-radius:0;border-left:2px solid var(--chop-muted);border-bottom:2px solid var(--chop-muted);transform:rotate(-45deg)}
+.ps{align-self:start;justify-self:end;width:7px;height:7px;margin:7px -3px 0 0;border-radius:50%;box-sizing:border-box}   /* small, hard against the text */
+.ps.in{background:#e0393a;box-shadow:0 0 0 2px color-mix(in srgb,#e0393a 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
+.ps.post{width:8px;height:4.5px;margin-top:6px;border-radius:0;border-left:1.5px solid var(--chop-muted);border-bottom:1.5px solid var(--chop-muted);transform:rotate(-45deg)}
 .ps.pre{border:1.5px solid var(--chop-muted)}
 @media (prefers-reduced-motion:reduce){.ps.in{animation:none}}
 .tm.open>.tmh .car,.gm.open>.gmh>.car{transform:rotate(90deg)}
