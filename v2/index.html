@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '299bb0b76b';</script>
+<script>window.CHOP_V2 = '9ebc3d1270';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -781,10 +781,12 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
 
   // ---------- a game's clock and ball ----------
   function clockText(k) { var left = Math.max(0, k.run ? k.secs - (Date.now() / 1000 - k.seen) : k.secs), m = Math.floor(left / 60), sec = Math.floor(left % 60); return m + ":" + (sec < 10 ? "0" : "") + sec; }
-  function clockHTML(g, brief) {                              // the quarter as a blue tag, then the time left; FINAL once over; its slot before
+  // hid = a redacted game: IN GAME while it is on, FINAL once over, nothing more (no quarter, clock, halftime or OT).
+  function clockHTML(g, brief, hid) {                         // the quarter as a blue tag, then the time left; FINAL once over; its slot before
     var c = String(g.clock || ""), m = /^(Q\d|OT) (.+)$/.exec(c), s2 = /^Start of (Q\d)$/.exec(c);
     if (g.st === "pre") return g.kick ? '<span title="' + esc(windowName(g.kick) + " · " + clock(g.kick)) + '">' + esc(windowName(g.kick, brief)) + "</span>" : "";
     if (g.st !== "in") return tag("FINAL", "gray");
+    if (hid) return tag("IN GAME", "blue");
     if (m && g.clk) return tag(m[1], "blue") + '<span class="tick' + (g.clk.run ? "" : " stopped") + '" data-secs="' + g.clk.secs + '" data-seen="' + g.clk.seen + '" data-run="' + (g.clk.run ? 1 : 0) + '" title="' + (g.clk.run ? "Clock running" : "Clock stopped") + '">' + clockText(g.clk) + "</span>";
     if (m) return tag(m[1], "blue") + esc(m[2]);
     if (s2) return tag(s2[1], "blue") + "15:00";
@@ -939,6 +941,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     eachRow(function (r) { if (r.game && r.game.kick && oppClub(r)) { var nm = gameName(r); if (!seen[nm]) { seen[nm] = 1; games.push({name: nm, kick: r.game.kick}); } } });
     games = games.filter(function (gm) { return +gm.kick >= t0 - 900 && +gm.kick < t1; });
     var grid = [], labels = [];
+    var hidOne = games.length === 1 && games[0].name.split(" vs ").some(function (c) { return redactOn(c); });   // a redacted game: no quarters (they would show how far it has gone, or OT)
+    if (hidOne) return {grid: [], labels: []};         // nor hour marks, which would show how long it has run
     if (games.length === 1) {
       var clk = (DOC.clocks || {})[games[0].name] || [], qx = [x0], last = clk.length ? clk[clk.length - 1] : null;
       [15, 30, 45, 60].forEach(function (q) {
@@ -1342,7 +1346,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       lead.forEach(function (r) { sub.push('<span class="ld"><b style="color:' + clubColor(r.club) + '">' + esc(r.short) + "</b> " + n1(gm.st === "pre" ? r.pre : r.now) + "</span>"); });
     }
     var h = '<div class="gm ' + gm.st + (open ? " open" : "") + '" id="g-' + esc(g.name) + '"><button type="button" class="gmh" data-act="game" data-k="' + esc(g.name) + '" aria-expanded="' + open + '">' +
-      '<span class="clubs">' + clubs + '</span><span class="gst">' + (gm.st === "pre" ? (gm.kick ? esc(clock(gm.kick)) : "") : clockHTML(gm)) + '</span><span class="gsub">' + sub.map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</span><i class="car"></i></button>';
+      '<span class="clubs">' + clubs + '</span><span class="gst">' + (gm.st === "pre" ? (gm.kick ? esc(clock(gm.kick)) : "") : clockHTML(gm, false, hid)) + '</span><span class="gsub">' + sub.map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</span><i class="car"></i></button>';
     if (open) {
       h += '<div class="gmb">';
       if (!g.rows.length) h += '<p class="note">None of the surviving rosters has a player in this game.</p>';
