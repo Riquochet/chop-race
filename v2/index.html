@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '98d76e5fab';</script>
+<script>window.CHOP_V2 = 'bbf418eb60';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -190,7 +190,7 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .trk i{position:absolute;top:0;bottom:0;display:block}
 .trk .ghost{left:0;border-radius:4px;background:color-mix(in srgb,var(--c,var(--row)) 42%,transparent)}
 .trk .fill{left:0;border-radius:4px;background:var(--c,var(--chop-muted))}
-.trk .fill.red,.trk .ghost.red{--c:var(--red)}.trk .fill.yellow,.trk .ghost.yellow{--c:var(--yellow)}.trk .fill.green,.trk .ghost.green{--c:var(--green)}.trk .fill.blue,.trk .ghost.blue{--c:var(--blue)}
+.trk .fill.red,.trk .ghost.red{--c:var(--red)}.trk .fill.yellow,.trk .ghost.yellow{--c:var(--yellow)}.trk .fill.green,.trk .ghost.green{--c:var(--green)}.trk .fill.blue,.trk .ghost.blue{--c:var(--blue)}.trk .fill.purple,.trk .ghost.purple{--c:var(--purple)}
 .trk .gl{inset:0;border-radius:4px;pointer-events:none}
 .trk.pre{height:4px;border-radius:2px}.trk.pre .fill{border-radius:2px}
 .trk .tk{top:-4px;bottom:-4px;width:1.5px;margin-left:-.75px;background:var(--purple)}
@@ -762,8 +762,17 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     function lines(step, alpha) { return "repeating-linear-gradient(to right,color-mix(in srgb,var(--chop-fg) " + alpha + "%,transparent) 0 1px,transparent 1px " + (100 / top * step) + "%)"; }
     return '<i class="gl" style="background-image:' + lines(steps[0], 24) + "," + lines(steps[1], 11) + '"></i>';
   }
-  function teamBar(t, top, chopX) {
-    var st = tState(t), now = Math.max(0, +t.now || 0), fin = Math.max(now, +t.est_final || 0), pace = st !== "pre" && t.pace ? t.pace : "";
+  // The ladder bar's color, most settled first: purple once his points so far beat a finished team's total (he cannot be
+  // last), blue once they beat the chop line (the lowest Final), else the pace: green on or above Projected, yellow close, red short.
+  function teamPace(t, T, chopX) {
+    var now = round1(+t.now || 0);
+    if (tState(t) === "pre" || !t.pace) return "";
+    if (T.some(function (u) { return u !== t && tState(u) === "post" && now > round1(+u.now || 0); })) return "purple";
+    if (now > round1(chopX)) return "blue";
+    return t.pace === "blue" ? "green" : t.pace;
+  }
+  function teamBar(t, top, chopX, T) {
+    var st = tState(t), now = Math.max(0, +t.now || 0), fin = Math.max(now, +t.est_final || 0), pace = teamPace(t, T, chopX);
     return '<span class="trk" title="' + n1(now) + " so far, " + n1(fin) + " final" + (t.pre != null ? ", " + n1(t.pre) + " projected" : "") + '">' +
       '<i class="ghost" style="width:' + pc(fin / top) + '"></i>' + (st !== "pre" ? '<i class="fill ' + pace + '" style="width:' + pc(now / top) + '"></i>' : "") + gridLines(top, [50, 10]) +
       '<i class="cl" style="left:' + pc(chopX / top) + '"></i>' + (t.pre != null && st !== "pre" ? '<i class="tk" style="left:' + pc(t.pre / top) + '"></i>' : "") + "</span>";   // nobody has played: Final is the projection, so no line for it
@@ -1263,11 +1272,11 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         '<button type="button" class="tmh" data-act="team" data-k="' + esc(t.team) + '" aria-expanded="' + open + '" title="' + esc(risk[1]) + '">' +
         '<span class="pl"><i class="car"></i><span>' + spot(t.team) + '</span></span><span class="tn">' + esc(nm) + (roomy() && nm !== t.team ? " <small>(" + esc(t.team) + ")</small>" : "") + (t.team === me ? " ★" : "") + "</span>" +
         '<span class="fin">' + (one ? "" : '<small class="nw">' + (st === "pre" ? "" : n1(t.now)) + "</small>") + n1(t.est_final) + (one ? "" : '<small class="slp">• ' + n1(t.est_sleeper) + "</small>") + '</span><span class="cp">' + chopPct(t.chop, !roomy()) + '<small class="slp">• ' + chopPct(t.chop_sleeper) + "</small></span>" +
-        teamBar(t, top, chopX) + '<span class="meta">' + verdict(t, cu) + "</span>" + onf + "</button>";
+        teamBar(t, top, chopX, T) + '<span class="meta">' + verdict(t, cu) + "</span>" + onf + "</button>";
       if (open) h += teamBody(t, R, w - 21, risk);
       h += "</div>";
     });
-    h += '<p class="note">Worst first. Bars: solid = points so far, pale = on to Final (where it ends), <b class="purple">purple line</b> = Projected, <b class="red">red line</b> = the chop line. Tap a team for its players.</p><p class="note"><b>clear / behind</b>: Final against the chop line. <b>need</b>: points still to score to reach it, of what its players left are projected for. <b>banked</b>: already that far past it. <b>catch</b>: what the nearest team behind a finished team must still score to pass it, of what it is projected for. <b>vs proj</b>: Final against Projected.</p>';
+    h += '<p class="note">Worst first. Bars: solid = points so far, pale = on to Final (where it ends), <b class="purple">purple line</b> = Projected, <b class="red">red line</b> = the chop line. Solid color: <b class="purple">purple</b> = already past a finished team, <b class="blue">blue</b> = already past the chop line, else <b class="green">green</b> on pace for Projected, <b class="yellow">yellow</b> close, <b class="red">red</b> short. Tap a team for its players.</p><p class="note"><b>clear / behind</b>: Final against the chop line. <b>need</b>: points still to score to reach it, of what its players left are projected for. <b>banked</b>: already that far past it. <b>catch</b>: what the nearest team behind a finished team must still score to pass it, of what it is projected for. <b>vs proj</b>: Final against Projected.</p>';
     box.innerHTML = h; flash();
   }
   // A ladder row's first line: stats only, from our numbers, picked to still mean something late in the week.
