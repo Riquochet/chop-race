@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'a142f0b4e3';</script>
+<script>window.CHOP_V2 = '7aab25afe9';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -1102,6 +1102,20 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       var s = c.series.find(function (s) { return s.k === b.getAttribute("data-k"); });
       if (s) b.querySelector(".v").textContent = c.fmt(valAt(s.full, xv));
     });
+    reorderList(box, c, function (s) { return valAt(s.full, xv); });
+  }
+  // The list under a chart follows the line: highest value at that moment first, ties in their resting order.
+  // Moves rows only when the order actually changes.
+  function reorderList(box, c, val) {
+    var lg = box.querySelector(".lg"); if (!lg) return;
+    var bs = [].slice.call(lg.querySelectorAll(":scope > button")), rank = {};
+    c.series.forEach(function (s, i) { var v = +val(s); rank[s.k] = {v: isFinite(v) ? v : -Infinity, i: i}; });
+    var want = bs.slice().sort(function (p, q) {
+      var a = rank[p.getAttribute("data-k")] || {v: -Infinity, i: 99}, b = rank[q.getAttribute("data-k")] || {v: -Infinity, i: 99};
+      return b.v - a.v || a.i - b.i;
+    });
+    if (want.every(function (b, i) { return b === bs[i]; })) return;
+    want.forEach(function (b) { lg.appendChild(b); });
   }
   function unscrub() {
     document.querySelectorAll("svg.cv .rule").forEach(function (rule) {
@@ -1113,6 +1127,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         var s = c.series.find(function (s) { return s.k === b.getAttribute("data-k"); });
         if (s) b.querySelector(".v").textContent = c.fmt(s.end != null ? s.end : valAt(s.full, c.b));
       });
+      reorderList(box, c, function (s) { return -c.series.indexOf(s); });   // back to the resting order (c.series is already sorted)
     });
     S.scrubT = 0;
   }
