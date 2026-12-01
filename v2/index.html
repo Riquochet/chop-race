@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '84981b1bf2';</script>
+<script>window.CHOP_V2 = '9f154eba97';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -1288,7 +1288,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       if (open) h += teamBody(t, R, w - 21, risk);
       h += "</div>";
     });
-    h += '<p class="note">Worst first. Bars: solid = points so far, pale = on to Final (where it ends), <b class="purple">purple line</b> = Projected, <b class="red">red line</b> = the chop line. Tap a team for its players.</p><p class="note"><b>clear / behind</b>: Final against the chop line. <b>need</b>: points still to score to reach it, of what its players left are projected for. <b>banked</b>: already that far past it. <b>catch</b>: what the nearest team behind a finished team must still score to pass it, of what it is projected for. <b>vs proj</b>: Final against Projected.</p>';
+    h += '<p class="note">Worst first. Bars: solid = points so far, pale = on to Final (where it ends), <b class="purple">purple line</b> = Projected, <b class="red">red line</b> = the chop line. The tag matches the stripe at the left: <b class="purple">SAFE</b> past a finished team, cannot be last; <b class="blue">BANKED</b> points so far past the chop line; <b class="green">SOLID</b> under 10% to be chopped; <b class="yellow">IN DANGER</b> 10% or more; <b class="red">ON THE BLOCK</b> the most likely, <b class="red">CHOPPED</b> once nothing can save it. Tap a team for its players.</p><p class="note"><b>clear / behind</b>: Final against the chop line. <b>need</b>: points still to score to reach it, of what its players left are projected for. <b>BANKED +12.9</b>: points so far already that far past it. <b>catch</b>: what the nearest team behind a finished team must still score to pass it, of what it is projected for. <b>vs proj</b>: Final against Projected.</p>';
     box.innerHTML = h; flash();
   }
   // A ladder row's first line: stats only, from our numbers, picked to still mean something late in the week.
@@ -1297,7 +1297,14 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   //   banked +13.6          already that far past the line with players still to come
   //   catch 54.5 of 2.7     it is finished: what the team chasing it must score to pass, of what we project for that team
   //   +4.2 vs proj          Final against the Projected it started the week with
-  // Safe / Chopped lead the line once nothing left to play can change it.
+  // The tag that leads a team's line names the color of the stripe at its left (chopRisk): SAFE purple, BANKED blue,
+  // SOLID green, IN DANGER yellow, ON THE BLOCK red; CHOPPED in red once nothing left to play can save it.
+  var RISK_TAG = {purple: ["SAFE", "Already past a finished team's total: cannot be last"], blue: ["BANKED", "Points so far already past the chop line"],
+    green: ["SOLID", "Under 10% to be chopped"], yellow: ["IN DANGER", "10% or more to be chopped"], red: ["ON THE BLOCK", "The most likely to be chopped"]};
+  function riskTag(t) {
+    var k = (/--(\w+)\)/.exec(chopRisk(t)[0]) || [])[1], r = RISK_TAG[k];
+    return r ? tag(r[0], k, r[1]) : "";
+  }
   function verdict(t, cu) {
     var T = teams(), others = T.filter(function (x) { return x !== t; }), d = cu[t.team] || 0, mine = +t.now || 0;
     if (!others.length) return "";
@@ -1305,20 +1312,21 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     function st(v, lab, before) { return before ? lab + " <b>" + v + "</b>" : "<b>" + v + "</b> " + lab; }
     var lead = st(signed(d), d < 0 ? "behind" : "clear"), wk = t.pre != null ? st(signed(+t.est_final - +t.pre), "vs proj") : "", n = left(t);
     function line() { return [].slice.call(arguments).filter(Boolean).join(BUL); }
-    if (T.every(function (x) { return tState(x) === "pre"; })) return line(st(n1(t.pre != null ? t.pre : t.est_final), "Projected", true), lead);
-    var safe = tag("SAFE", "purple"), out = tag("CHOPPED", "red");   // SAFE is purple, as the stripe at its left
-    if (T.every(function (x) { return tState(x) === "post"; })) return line(d < 0 ? out : safe, lead, wk);
-    // A finished team already under this one's points: it cannot be last.
-    if (others.some(function (x) { return !left(x) && +x.now < mine; })) return line(safe, lead, wk);
+    var badge = riskTag(t), out = tag("CHOPPED", "red", "Nothing left to play can save it");
+    if (T.every(function (x) { return tState(x) === "pre"; })) return line(badge, st(n1(t.pre != null ? t.pre : t.est_final), "Projected", true), lead);
+    if (T.every(function (x) { return tState(x) === "post"; })) return line(d < 0 ? out : badge, lead, wk);
+    // A finished team already under this one's points: it cannot be last (the stripe is purple, the tag SAFE).
+    if (others.some(function (x) { return !left(x) && +x.now < mine; })) return line(badge, lead, wk);
     var low = others.slice().sort(function (a, b) { return a.est_final - b.est_final || a.now - b.now; })[0];   // the lowest Final among the rest
     if (!n) {                                        // finished: it is down to the teams that have not passed it yet
       var chase = others.filter(function (x) { return left(x) && +x.now <= mine; }).sort(function (a, b) { return a.est_final - b.est_final; })[0];
       if (!chase) return line(out, lead, wk);
-      return line(lead, "catch <b>" + n1(mine - chase.now) + "</b> of " + n1(Math.max(0, chase.est_final - chase.now)), wk);
+      return line(badge, lead, "catch <b>" + n1(mine - chase.now) + "</b> of " + n1(Math.max(0, chase.est_final - chase.now)), wk);
     }
     var need = +low.est_final - mine;
-    if (need <= 0) return line(lead, st(signed(-need), "banked", true), wk);
-    return line(lead, "need <b>" + n1(need) + "</b> of " + n1(Math.max(0, +t.est_final - mine)), wk);
+    // BANKED carries how far past the line his points so far already are: "BANKED +12.9".
+    if (need <= 0) return line(badge.indexOf(">BANKED<") >= 0 ? badge + " <b>" + signed(-need) + "</b>" : line(badge, st(signed(-need), "banked", true)), lead, wk);
+    return line(badge, lead, "need <b>" + n1(need) + "</b> of " + n1(Math.max(0, +t.est_final - mine)), wk);
   }
   function teamBody(t, R, w, risk) {
     var st = tState(t);
