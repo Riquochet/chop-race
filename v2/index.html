@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'f9ba5611ce';</script>
+<script>window.CHOP_V2 = 'dfd8a3ce8b';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -1292,7 +1292,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       if (open) h += teamBody(t, R, w - 21, risk);
       h += "</div>";
     });
-    h += '<p class="note">Worst first. Bars: solid = points so far, pale = on to Final (where it ends), <b class="purple">purple line</b> = Projected, <b class="red">red line</b> = the chop line. The tag matches the stripe at the left: <b class="purple">SAFE</b> past a finished team, cannot be last; <b class="blue">BANKED</b> points so far past the chop line; <b class="green">SOLID</b> under 10% to be chopped; <b class="yellow">IN DANGER</b> 10% or more; <b class="red">ON THE BLOCK</b> the most likely, <b class="red">CHOPPED</b> once nothing can save it. Tap a team for its players.</p><p class="note"><b>clear / behind</b>: Final against the chop line. <b>need</b>: points still to score to reach it, of what its players left are projected for. <b>BANKED +12.9</b>: points so far already that far past it. <b>catch</b>: what the nearest team behind a finished team must still score to pass it, of what it is projected for. <b>vs proj</b>: Final against Projected.</p>';
+    h += '<p class="note">Worst first. Bars: solid = points so far, pale = on to Final (where it ends), <b class="purple">purple line</b> = Projected, <b class="red">red line</b> = the chop line. The tag matches the stripe at the left: <b class="purple">SAFE</b> past a finished team, cannot be last; <b class="blue">BANKED</b> points so far past the chop line; <b class="green">OKAY</b> 3% to under 10% to be chopped; <b class="green">SOLID</b> under 3%; <b class="yellow">IN DANGER</b> 10% or more; <b class="red">ON THE BLOCK</b> the most likely, <b class="red">CHOPPED</b> once nothing can save it. Tap a team for its players.</p><p class="note"><b>clear / behind</b>: Final against the chop line. <b>need</b>: points still to score to reach it, of what its players left are projected for. <b>BANKED +12.9</b>: points so far already that far past it. <b>catch</b>: what the nearest team behind a finished team must still score to pass it, of what it is projected for. <b>vs proj</b>: Final against Projected.</p>';
     box.innerHTML = h; flash();
   }
   // A ladder row's first line: stats only, from our numbers, picked to still mean something late in the week.
@@ -1302,11 +1302,12 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   //   catch 54.5 of 2.7     it is finished: what the team chasing it must score to pass, of what we project for that team
   //   +4.2 vs proj          Final against the Projected it started the week with
   // The tag that leads a team's line names the color of the stripe at its left (chopRisk): SAFE purple, BANKED blue,
-  // SOLID green, IN DANGER yellow, ON THE BLOCK red; CHOPPED in red once nothing left to play can save it.
+  // OKAY or SOLID green, IN DANGER yellow, ON THE BLOCK red; CHOPPED in red once nothing left to play can save it.
   var RISK_TAG = {purple: ["SAFE", "Already past a finished team's total: cannot be last"], blue: ["BANKED", "Points so far already past the chop line"],
-    green: ["SOLID", "Under 10% to be chopped"], yellow: ["IN DANGER", "10% or more to be chopped"], red: ["ON THE BLOCK", "The most likely to be chopped"]};
+    green: ["SOLID", "Under 3% to be chopped"], yellow: ["IN DANGER", "10% or more to be chopped"], red: ["ON THE BLOCK", "The most likely to be chopped"]};
   function riskTag(t) {
     var k = (/--(\w+)\)/.exec(chopRisk(t)[0]) || [])[1], r = RISK_TAG[k];
+    if (k === "green" && +t.chop >= 3) r = ["OKAY", "3% to under 10% to be chopped"];   // green splits: OKAY at 3% or more, SOLID under 3%
     return r ? tag(r[0], k, r[1]) : "";
   }
   function verdict(t, cu) {
