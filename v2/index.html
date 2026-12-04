@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '9d6f3a2817';</script>
+<script>window.CHOP_V2 = '947d9f5dac';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -173,9 +173,9 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .slp{font-weight:400;color:var(--chop-muted);font-size:.72rem;margin-left:.25em}
 .tmh .slp{display:none}
 .nw{display:inline-block;min-width:2.5rem;margin-right:.45em;text-align:right;font-weight:400;font-size:.75rem;color:var(--chop-muted)}.lh .nw{font-size:inherit}
-/* Team numbers (totals, cushion, chop chance): the whole part leads and the decimal, with any % sign, is set smaller.
-   Never used for a player's points. The floor keeps the small part readable inside text that is already small. */
-.dp{font-size:max(.75em,.66rem);font-weight:inherit}
+/* Team and player numbers (totals, points, cushion, chop chance): the whole part leads and the decimal, with any % sign,
+   is set at half its height. The floor keeps the small part readable inside text that is already small. */
+.dp{font-size:max(.5em,.5rem);font-weight:inherit}
 .tmh .trk,.tmh .meta,.tmh .onf{grid-column:2/-1}
 .tmh .meta{font-size:.7rem;color:var(--chop-muted);line-height:1.4}
 .tmh .meta b{color:var(--chop-fg);font-weight:600}
@@ -215,7 +215,7 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 @media (prefers-reduced-motion:reduce){.flash{animation-timing-function:step-end}}
 .pr1 .tag{margin-left:2px;vertical-align:middle;position:relative;top:-1px}
 .nums{flex:none;display:flex;gap:8px;align-items:baseline;white-space:nowrap;font-size:.875rem}
-.nums span,.nums b{display:inline-block;min-width:2.5rem;text-align:right}
+.nums>span,.nums>b{display:inline-block;min-width:2.5rem;text-align:right}
 .nums .pj{color:var(--chop-muted)}.nums .pj.struck{text-decoration:line-through}
 .nums .slp{min-width:0;display:none}
 .pr2{margin-top:5px}
@@ -888,9 +888,9 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var nums = "";
     if (!outThisWeek(r)) {
       var slp = function (v) { return '<small class="slp">• ' + n1(v) + "</small>"; };
-      if (gst === "post") nums = "<b>" + n1(r.now) + "</b>" + (r.pre != null ? '<span class="pj struck" title="Projected at the week’s first kickoff">' + n1(r.pre) + "</span>" + slp(r.pre_sleeper) : "<span></span>");
-      else if (gst === "in") nums = "<b>" + n1(r.now) + "</b><b>" + n1(r.est_final) + "</b>" + slp(r.est_sleeper);
-      else nums = "<span>" + (gst === "pre" ? "" : n1(r.now)) + '</span><span class="pj">' + n1(r.pre != null ? r.pre : r.est_final) + "</span>" + slp(r.pre != null ? r.pre_sleeper : r.est_sleeper);
+      if (gst === "post") nums = "<b>" + sm(n1(r.now)) + "</b>" + (r.pre != null ? '<span class="pj struck" title="Projected at the week’s first kickoff">' + sm(n1(r.pre)) + "</span>" + slp(r.pre_sleeper) : "<span></span>");
+      else if (gst === "in") nums = "<b>" + sm(n1(r.now)) + "</b><b>" + sm(n1(r.est_final)) + "</b>" + slp(r.est_sleeper);
+      else nums = "<span>" + (gst === "pre" ? "" : sm(n1(r.now))) + '</span><span class="pj">' + sm(n1(r.pre != null ? r.pre : r.est_final)) + "</span>" + slp(r.pre != null ? r.pre_sleeper : r.est_sleeper);
     }
     // Under the bar, always on show: before kickoff what is known about him at the left and his game (when, against whom, how
     // hard) at the right; from kickoff the game at the left (quarter, clock, ball) and the score at the right. His stats from the game are in the roll-down.
