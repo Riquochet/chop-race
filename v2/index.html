@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '8123120000';</script>
+<script>window.CHOP_V2 = '9d6f3a2817';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -173,6 +173,9 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .slp{font-weight:400;color:var(--chop-muted);font-size:.72rem;margin-left:.25em}
 .tmh .slp{display:none}
 .nw{display:inline-block;min-width:2.5rem;margin-right:.45em;text-align:right;font-weight:400;font-size:.75rem;color:var(--chop-muted)}.lh .nw{font-size:inherit}
+/* Team numbers (totals, cushion, chop chance): the whole part leads and the decimal, with any % sign, is set smaller.
+   Never used for a player's points. The floor keeps the small part readable inside text that is already small. */
+.dp{font-size:max(.75em,.66rem);font-weight:inherit}
 .tmh .trk,.tmh .meta,.tmh .onf{grid-column:2/-1}
 .tmh .meta{font-size:.7rem;color:var(--chop-muted);line-height:1.4}
 .tmh .meta b{color:var(--chop-fg);font-weight:600}
@@ -429,6 +432,14 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     return ["var(--green)", "Probably safe: under 10% to be chopped"];
   }
   function chopPct(v, whole) { v = +v; return (whole ? (v > 0 && v < 1 ? "<1" : String(Math.round(v))) : v.toFixed(1)) + "%"; }
+  // Team-level numbers (a team's points, a cushion or gap, a chop chance) are written with the whole part leading and the
+  // decimal, and any % sign, set smaller (class dp): the whole number is what the reader needs. A player's points are never
+  // written this way: they keep n1(). Text that goes into a title or aria attribute also stays plain.
+  // sm(s): a finished number string -> HTML, split at its first "." or "%". "95.2%" -> 95<span class="dp">.2%</span>.
+  function sm(s) { s = String(s == null ? "" : s); var i = s.search(/[.%]/); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<span class="dp">' + esc(s.slice(i)) + "</span>"; }
+  function t1(v) { return sm(n1(v)); }                        // a team's points, one decimal
+  function tSigned(v) { return sm(signed(v)); }               // a cushion or gap, with its sign
+  function tPct(v, whole) { return sm(chopPct(v, whole)); }   // a chop chance
 
   // ---------- time ----------
   function isLive() { return !!(DOC && (DOC.on || DOC.live) && Date.now() / 1000 - (+DOC.builtAt || 0) < 15 * 60); }
@@ -681,7 +692,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var h = "";
     if (allPost) {
       h += '<div class="kick done">Week ' + esc(DOC.week) + ' · final</div><p class="hl">' + nm(chop) + " finished last.</p>";
-      h += '<p class="hs">' + n1(chop.now) + " points" + (next ? ", " + n1(next.now - chop.now) + " behind " + nm(next) : "") + ".</p>";
+      h += '<p class="hs">' + t1(chop.now) + " points" + (next ? ", " + t1(next.now - chop.now) + " behind " + nm(next) : "") + ".</p>";
     } else {
       h += '<div class="kick">' + (allPre ? "Projected chop" : "On the block") + '</div><p class="hl">' + nm(chop) + "</p>";
       var c0 = h.length;                               // the chase bars are drawn under the odds bar (moved below)
@@ -691,9 +702,9 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
           var top = Math.max(tgt, +a.est_final || 0, +a.now || 0) * 1.04 || 1, need = Math.max(0, tgt - a.now), n = left(a);
           function pc2(v) { return (Math.max(0, Math.min(1, v / top)) * 100).toFixed(1) + "%"; }
           return '<div class="need" style="--c:' + teamColor(a.team) + ";--tc:" + teamColor(tgtTeam.team) + '">' +
-            '<div class="nlab"><span class="nn">' + esc(teamName(a.team, false) + star(a.team)) + " <b>" + n1(a.now) + '</b></span><span class="nt">' + esc(teamName(tgtTeam.team, false) + star(tgtTeam.team)) + " <b>" + n1(tgt) + "</b></span></div>" +
+            '<div class="nlab"><span class="nn">' + esc(teamName(a.team, false) + star(a.team)) + " <b>" + t1(a.now) + '</b></span><span class="nt">' + esc(teamName(tgtTeam.team, false) + star(tgtTeam.team)) + " <b>" + t1(tgt) + "</b></span></div>" +
             '<div class="nbar"><i class="pale" style="width:' + pc2(+a.est_final || 0) + '"></i><i class="has" style="width:' + pc2(+a.now || 0) + '"></i><i class="tgt" style="left:' + pc2(tgt) + '"></i></div>' +
-            '<div class="nsub">needs <b>' + n1(need) + "</b>" + BUL + plural(n, "starter") + " left" + BUL + "heading for " + n1(a.est_final) + "</div></div>";
+            '<div class="nsub">needs <b>' + t1(need) + "</b>" + BUL + plural(n, "starter") + " left" + BUL + "heading for " + t1(a.est_final) + "</div></div>";
         };
         if (left(chop)) h += chase(chop, +next.est_final, next);
         else {                                         // it is finished: the teams still playing and still behind it
@@ -706,8 +717,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         h += '<div class="odds" role="img" aria-label="Each team’s chance of being chopped">' + odds.map(function (t) {
           return '<i style="flex:' + (+t.chop).toFixed(2) + " 1 0;--c:" + teamColor(t.team) + '" title="' + esc(teamName(t.team, true) + " " + chopPct(t.chop)) + '"></i>'; }).join("") + "</div>";
         var shown = odds.slice(0, 3), rest = odds.slice(3), restSum = rest.reduce(function (s, t) { return s + +t.chop; }, 0);
-        h += '<div class="oddk">' + shown.map(function (t) { return '<span><i class="dot" style="--c:' + teamColor(t.team) + '"></i>' + esc(teamName(t.team, false) + star(t.team)) + " <b>" + chopPct(t.chop) + "</b></span>"; }).join('<span class="bul">•</span>') +
-             (rest.length ? '<span class="bul">•</span><span>'  + plural(rest.length, "other") + " <b>" + chopPct(restSum) + "</b></span>" : "") + "</div>";
+        h += '<div class="oddk">' + shown.map(function (t) { return '<span><i class="dot" style="--c:' + teamColor(t.team) + '"></i>' + esc(teamName(t.team, false) + star(t.team)) + " <b>" + tPct(t.chop) + "</b></span>"; }).join('<span class="bul">•</span>') +
+             (rest.length ? '<span class="bul">•</span><span>'  + plural(rest.length, "other") + " <b>" + tPct(restSum) + "</b></span>" : "") + "</div>";
       }
       h += chaseH;
     }
@@ -715,7 +726,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (me) {
       var c = cu[me.team], onBlock = me.team === chop.team;
       h += '<div class="me"><span class="mt" style="--tc:' + teamColor(me.team) + '">' + esc(teamName(me.team, false) + star(me.team)) + "</span>" +
-        "<span>" + ordinal(spot(me.team)) + " of " + teams().length + BUL + (allPost ? n1(me.now) + " points" : "<b>" + signed(c) + "</b> " + (c < 0 ? "behind" : "cushion") + BUL + "chop " + chopPct(me.chop)) + "</span></div>";
+        "<span>" + ordinal(spot(me.team)) + " of " + teams().length + BUL + (allPost ? t1(me.now) + " points" : "<b>" + tSigned(c) + "</b> " + (c < 0 ? "behind" : "cushion") + BUL + "chop " + tPct(me.chop)) + "</span></div>";
     }
     box.innerHTML = h;
   }
@@ -1078,7 +1089,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     });
     function end(s) { return s.end != null ? s.end : valAt(s.full, b); }
     var legend = c.series.filter(function (s) { return s.full.length || s.end != null; }).sort(function (p, q) { return end(q) - end(p); });
-    CH[id] = {W: W, ml: m.l, mr: m.r, a: a, b: b, series: legend, wins: wins, nowX: c.nowX, fmt: fmt, rangeEnd: c.series.some(function (s) { return s.end != null; }), idle: c.idle || ""};
+    CH[id] = {W: W, ml: m.l, mr: m.r, a: a, b: b, series: legend, wins: wins, nowX: c.nowX, fmt: fmt, team: !!c.team, rangeEnd: c.series.some(function (s) { return s.end != null; }), idle: c.idle || ""};
     var h = "";
     if (c.zoomable && wins.length > 1) h += rangeStrip(id, wins, z, c.zoomOk);
     h += '<div class="cvw"><svg class="cv" data-ch="' + esc(id) + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(c.aria || "") + '"><defs><mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>' + cut + '</mask><clipPath id="clip-' + esc(id.replace(/[^\w-]/g, "_")) + '"><rect x="' + m.l + '" y="' + (m.t - 2) + '" width="' + (R - m.l) + '" height="' + (B - m.t + 4) + '"/></clipPath></defs>' +
@@ -1087,9 +1098,12 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var heads = c.heads || [c.vhead || ""], vi = c.vi || 0, cols = "grid-template-columns:minmax(0,1fr) repeat(" + heads.length + "," + (heads.length > 4 ? "3.4rem" : "3rem") + ")";
     h += '<div class="rdh">' + esc(c.idle || "") + '</div><div class="lg"><div class="lgh" style="' + cols + '"><span></span>' + heads.map(function (t, i) { return "<span" + (i === vi ? ' class="v"' : "") + ">" + esc(t) + "</span>"; }).join("") + "</div>" + legend.map(function (s) {
       return '<button type="button" class="' + (s.bold ? "bold " : "") + (sel.indexOf(s.k) >= 0 ? "on" : sel.length ? "dim" : "") + '" data-act="sel" data-ch="' + esc(id) + '" data-k="' + esc(s.k) + '" style="--c:' + s.color + ";" + cols + '" aria-pressed="' + (sel.indexOf(s.k) >= 0) + '"><span class="nm"><i class="dot" style="--c:' + s.color + '"></i>' + esc(s.name) + "</span>" +
-        heads.map(function (t, i) { return i === vi ? '<b class="v' + (s.notYet ? " pre" : "") + '">' + fmt(end(s)) + "</b>" : "<span>" + esc((s.cells || [])[i] != null ? s.cells[i] : "") + "</span>"; }).join("") + "</button>"; }).join("") + "</div>";
+        heads.map(function (t, i) { return i === vi ? '<b class="v' + (s.notYet ? " pre" : "") + '">' + (c.team ? sm(fmt(end(s))) : fmt(end(s))) + "</b>" : "<span>" + (c.team ? sm : esc)((s.cells || [])[i] != null ? s.cells[i] : "") + "</span>"; }).join("") + "</button>"; }).join("") + "</div>";
     return h;
   }
+  // Write a chart's value into its cell in the list under it. A team chart (c.team) sets the decimal smaller, like every
+  // other team number; a player chart writes plain text.
+  function setV(node, c, v) { if (c.team) node.innerHTML = sm(c.fmt(v)); else node.textContent = c.fmt(v); }
   // Sliding a finger (or the mouse) across a chart reads every line at that moment into the list under it.
   function scrub(e) {
     var svg = e.target.closest && e.target.closest("svg.cv"); if (!svg) return;
@@ -1104,7 +1118,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (head) head.textContent = (win ? win.label : "Between games") + (started ? " · " + shortTime(started.t) + " games on" : "") + (c.nowX != null && xv > c.nowX ? " · projected" : "") + " · at this point";
     box.querySelectorAll(".lg button").forEach(function (b) {
       var s = c.series.find(function (s) { return s.k === b.getAttribute("data-k"); });
-      if (s) b.querySelector(".v").textContent = c.fmt(valAt(s.full, xv));
+      if (s) setV(b.querySelector(".v"), c, valAt(s.full, xv));
     });
     reorderList(box, c, function (s) { return valAt(s.full, xv); });
   }
@@ -1129,7 +1143,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       var head = box.querySelector(".rdh"); if (head) head.textContent = c.idle;
       box.querySelectorAll(".lg button").forEach(function (b) {
         var s = c.series.find(function (s) { return s.k === b.getAttribute("data-k"); });
-        if (s) b.querySelector(".v").textContent = c.fmt(s.end != null ? s.end : valAt(s.full, c.b));
+        if (s) setV(b.querySelector(".v"), c, s.end != null ? s.end : valAt(s.full, c.b));
       });
       reorderList(box, c, function (s) { return -c.series.indexOf(s); });   // back to the resting order (c.series is already sorted)
     });
@@ -1196,7 +1210,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         cells: [n1(t.now), n1(t.est_final), signed(cuNow[t.team]), chopPct(t.chop, !roomy())].concat(roomy() ? [t.pre != null ? n1(t.pre) : "", (cn.left || 0) + "·" + (cn["in"] || 0) + "·" + ((cn.done || 0) - Math.min(cn.done || 0, outStarters(t)))] : [])});
     });
     return lineChart("race-" + (chop ? "o" : cushion ? "c" : "p"), {w: w, h: innerWidth < 560 ? 330 : 400, series: series, wins: DOC.windows, nowX: nx, xmax: xmax, signed: cushion, zeroLabel: "Chop line",
-      fmt: chop ? pct0 : cushion ? signed : n1, zoomable: true, idle: "Tap a team to pick out its line. Slide across the chart to read " + (chop ? "chop chance" : cushion ? "Cushion" : "points") + " at any moment.",
+      team: true, fmt: chop ? pct0 : cushion ? signed : n1, zoomable: true, idle: "Tap a team to pick out its line. Slide across the chart to read " + (chop ? "chop chance" : cushion ? "Cushion" : "points") + " at any moment.",
       heads: ["Now", "Final", "Cushion", "Chop"].concat(roomy() ? ["Proj", "L·I·D"] : []), vi: chop ? 3 : cushion ? 2 : 1,
       aria: chop ? "Each team's chance of being chopped, in percent, through the week" : cushion ? "Each team's projected points above or below the chop line through the week" : "Points by team through the week, scored and projected"});
   }
@@ -1287,7 +1301,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       h += '<div class="tm' + (open ? " open" : "") + (t.team === me ? " mine" : "") + '" id="t-' + esc(t.team) + '" style="--row:' + teamColor(t.team) + ";--risk:" + risk[0] + '">' +
         '<button type="button" class="tmh" data-act="team" data-k="' + esc(t.team) + '" aria-expanded="' + open + '" title="' + esc(risk[1]) + '">' +
         '<span class="pl"><i class="car"></i><span>' + spot(t.team) + '</span></span><span class="tn">' + esc(nm) + (roomy() && nm !== t.team ? " <small>(" + esc(t.team) + ")</small>" : "") + (t.team === me ? " ★" : "") + "</span>" +
-        '<span class="fin">' + (one ? "" : '<small class="nw">' + (st === "pre" ? "" : n1(t.now)) + "</small>") + n1(t.est_final) + (one ? "" : '<small class="slp">• ' + n1(t.est_sleeper) + "</small>") + '</span><span class="cp">' + chopPct(t.chop, !roomy()) + '<small class="slp">• ' + chopPct(t.chop_sleeper) + "</small></span>" +
+        '<span class="fin">' + (one ? "" : '<small class="nw">' + (st === "pre" ? "" : t1(t.now)) + "</small>") + t1(t.est_final) + (one ? "" : '<small class="slp">• ' + t1(t.est_sleeper) + "</small>") + '</span><span class="cp">' + tPct(t.chop, !roomy()) + '<small class="slp">• ' + tPct(t.chop_sleeper) + "</small></span>" +
         teamBar(t, top, chopX) + '<span class="meta">' + verdict(t, cu) + "</span>" + onf + "</button>";
       if (open) h += teamBody(t, R, w - 21, risk);
       h += "</div>";
@@ -1314,10 +1328,10 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (!others.length) return "";
     function left(x) { var k = x.count || {}; return (k.left || 0) + (k["in"] || 0); }
     function st(v, lab, before) { return before ? lab + " <b>" + v + "</b>" : "<b>" + v + "</b> " + lab; }
-    var lead = st(signed(d), d < 0 ? "behind" : "clear"), wk = t.pre != null ? st(signed(+t.est_final - +t.pre), "vs proj") : "", n = left(t);
+    var lead = st(tSigned(d), d < 0 ? "behind" : "clear"), wk = t.pre != null ? st(tSigned(+t.est_final - +t.pre), "vs proj") : "", n = left(t);
     function line() { return [].slice.call(arguments).filter(Boolean).join(BUL); }
     var badge = riskTag(t), out = tag("CHOPPED", "red", "Nothing left to play can save it");
-    if (T.every(function (x) { return tState(x) === "pre"; })) return line(badge, st(n1(t.pre != null ? t.pre : t.est_final), "Projected", true), lead);
+    if (T.every(function (x) { return tState(x) === "pre"; })) return line(badge, st(t1(t.pre != null ? t.pre : t.est_final), "Projected", true), lead);
     if (T.every(function (x) { return tState(x) === "post"; })) return line(d < 0 ? out : badge, lead, wk);
     // A finished team already under this one's points: it cannot be last (the stripe is purple, the tag SAFE).
     if (others.some(function (x) { return !left(x) && +x.now < mine; })) return line(badge, lead, wk);
@@ -1325,19 +1339,19 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (!n) {                                        // finished: it is down to the teams that have not passed it yet
       var chase = others.filter(function (x) { return left(x) && +x.now <= mine; }).sort(function (a, b) { return a.est_final - b.est_final; })[0];
       if (!chase) return line(out, lead, wk);
-      return line(badge, lead, "catch <b>" + n1(mine - chase.now) + "</b> of " + n1(Math.max(0, chase.est_final - chase.now)), wk);
+      return line(badge, lead, "catch <b>" + t1(mine - chase.now) + "</b> of " + t1(Math.max(0, chase.est_final - chase.now)), wk);
     }
     var need = +low.est_final - mine;
     // BANKED carries how far past the line his points so far already are: "BANKED +12.9".
-    if (need <= 0) return line(badge.indexOf(">BANKED<") >= 0 ? badge + " <b>" + signed(-need) + "</b>" : line(badge, st(signed(-need), "banked", true)), lead, wk);
-    return line(badge, lead, "need <b>" + n1(need) + "</b> of " + n1(Math.max(0, +t.est_final - mine)), wk);
+    if (need <= 0) return line(badge.indexOf(">BANKED<") >= 0 ? badge + " <b>" + tSigned(-need) + "</b>" : line(badge, st(tSigned(-need), "banked", true)), lead, wk);
+    return line(badge, lead, "need <b>" + t1(need) + "</b> of " + t1(Math.max(0, +t.est_final - mine)), wk);
   }
   function teamBody(t, R, w, risk) {
     var st = tState(t);
     var h = '<div class="tmb"><div class="kv"><span></span><span class="h n">Ours</span><span class="h s">Sleeper</span><span></span>' +
-      "<span>Final</span><span class=\"n\">" + n1(t.est_final) + '</span><span class="s">' + n1(t.est_sleeper) + "</span><span></span>" +
-      (t.pre != null ? '<span>Projected</span><span class="n">' + n1(t.pre) + '</span><span class="s">' + n1(t.pre_sleeper) + "</span><span></span>" : "") +
-      '<span>Chop</span><span class="n">' + chopPct(t.chop) + '</span><span class="s">' + chopPct(t.chop_sleeper) + "</span><span></span></div>";
+      "<span>Final</span><span class=\"n\">" + t1(t.est_final) + '</span><span class="s">' + t1(t.est_sleeper) + "</span><span></span>" +
+      (t.pre != null ? '<span>Projected</span><span class="n">' + t1(t.pre) + '</span><span class="s">' + t1(t.pre_sleeper) + "</span><span></span>" : "") +
+      '<span>Chop</span><span class="n">' + tPct(t.chop) + '</span><span class="s">' + tPct(t.chop_sleeper) + "</span><span></span></div>";
     if (R && R.rows && R.rows.length) {
       var top = barTop(), bench = false;
       h += '<div class="plh"><span>Starters</span><span>' + numsHead(R.rows) + "</span></div>";
