@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'bdbedbd44e';</script>
+<script>window.CHOP_V2 = '299842d62a';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -797,7 +797,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   function posColor(r) { return {QB: "var(--chop-p-qb)", RB: "var(--chop-p-rb1)", WR: "var(--chop-p-wr1)", TE: "var(--chop-p-te0)"}[r.pos] || "var(--chop-muted)"; }
   function playerBar(r, top) {
     var g = r.game, st = g && (goneOut(r) ? "post" : g.st), pace = paceShown(r);
-    if (!g || outThisWeek(r)) return '<span class="trk none"></span>';
+    if (!g || (outThisWeek(r) && st === "pre")) return '<span class="trk none"></span>';   // ruled out: no bar until kickoff, then his day is done at 0
     var now = Math.max(0, +r.now || 0), pre = r.pre != null ? Math.max(0, +r.pre) : null, fin = Math.max(now, +r.est_final || 0), gl = gridLines(top, [10, 5]);
     var tk = pre != null ? '<i class="tk" style="left:' + pc(pre / top) + '"></i>' : "";
     if (st === "pre") return '<span class="trk pre" title="Projected ' + n1(pre != null ? pre : fin) + '"><i class="fill" style="--c:' + posColor(r) + ";width:" + pc((pre != null ? pre : fin) / top) + '"></i>' + gl + "</span>";
@@ -851,7 +851,6 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   function gameBit(r, ctx) {
     var g = r.game;
     if (!g) return "";
-    if (g.st !== "pre" && outThisWeek(r)) return "";   // ruled out and never played: his status tag says why
     if (g.st === "pre") return (ctx === "g" ? "" : clockHTML(g, !roomy()) + BUL) + hardHTML(r);
     if (ctx === "g" || goneOut(r)) return "";         // the card's own header has the clock, the ball and the score
     var h = g.st === "post" ? tag("FINAL", "gray") : clockHTML(g);
@@ -881,17 +880,19 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   }
   function playerRow(r, ctx, top, opt) {
     opt = opt || {};
-    var key = ctx + "|" + r.id, hide = isRedacted(r), open = !hide && !!S.player[key], bench = r.slot !== "START", gst = r.game && (goneOut(r) ? "post" : r.game.st);
-    var barC = !r.game || outThisWeek(r) || hide ? "" : gst === "pre" ? posColor(r) : {red: "var(--red)", yellow: "var(--yellow)", green: "var(--green)", blue: "var(--blue)"}[paceShown(r)] || "";
+    var key = ctx + "|" + r.id, hide = isRedacted(r), open = !hide && !!S.player[key], bench = r.slot !== "START", gst = r.game && (goneOut(r) || (outThisWeek(r) && r.game.st !== "pre") ? "post" : r.game.st);
+    // out: ruled out and his game not yet started (or no game). From his game's kickoff a ruled-out player's day is done: 0 points, shown as finished.
+    var out = outThisWeek(r) && (!r.game || gst === "pre");
+    var barC = !r.game || out || hide ? "" : gst === "pre" ? posColor(r) : {red: "var(--red)", yellow: "var(--yellow)", green: "var(--green)", blue: "var(--blue)"}[paceShown(r)] || "";
     var who = '<span class="pos"' + (barC ? ' style="color:' + barC + '"' : "") + ">" + (r.flex ? "FLEX " : "") + esc(r.pos || "") + "</span> <b>" + esc(r.name) + "</b> " + (ctx.charAt(0) === "t" && r.game && r.club && !hide ? '<button type="button" class="cb" data-act="club" data-k="' + esc(r.id) + '" data-g="' + esc(gameName(r)) + '" title="Go to ' + esc(gameName(r)) + '" style="color:' + clubColor(r.club) + '">' + esc(r.club) + "</button>" : '<span class="cb" style="color:' + clubColor(r.club) + '">' + esc(r.club || "FA") + "</span>") + ' <span class="no">#' + esc(r.num) + "</span>" +
       (opt.team ? " " + teamTag(opt.team) : "") + (opt.benchTag && bench ? " " + tag("BENCH", "bench") : "") + (hide || !statusShown(r) ? "" : " " + statusTag(r));
     var cls = "pr" + (bench ? " bench" : "") + (gst === "pre" ? " unplayed" : "") + (opt.cls ? " " + opt.cls : "");
     // At the left of the row: a red pulsing dot while he is in his game.
     var soon = r.game && gst === "pre" && +r.game.kick && +r.game.kick - Date.now() / 1000 <= 3600;   // kickoff within the hour (or due and not yet started)
-    var mark = r.game && !outThisWeek(r) && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : r.game && !outThisWeek(r) && soon ? '<span class="ps soon" title="His game starts within the hour"></span>' : "<span></span>";
+    var mark = r.game && !out && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : r.game && !out && soon ? '<span class="ps soon" title="His game starts within the hour"></span>' : "<span></span>";
     if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '"><span></span><div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
     var nums = "";
-    if (!outThisWeek(r)) {
+    if (!out) {
       var slp = function (v) { return '<small class="slp">• ' + n1(v) + "</small>"; };
       if (gst === "post") nums = "<b>" + sm(n1(r.now)) + "</b>" + (r.pre != null ? '<span class="pj struck" title="Projected at the week’s first kickoff">' + sm(n1(r.pre)) + "</span>" + slp(r.pre_sleeper) : "<span></span>");
       else if (gst === "in") nums = "<b>" + sm(n1(r.now)) + "</b><b>" + sm(n1(r.est_final)) + "</b>" + slp(r.est_sleeper);
@@ -903,26 +904,26 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     function dots(t) { return t.split(" · ").map(function (p) { return '<span class="pt">' + esc(p) + "</span>"; }).join(BUL); }
     if (sub) bits.push("<span>" + dots(sub) + "</span>");
     if (r.bye) bits.push(tag(r.bye, "blue", "Bye in week " + r.bye));
-    var hardBar = gst === "pre" && r.hard && !outThisWeek(r) ? '<span class="hm" title="' + ordinal(r.hard) + " of 32 against " + esc(r.pos) + 's: 1st hardest (red), 32nd easiest (green)"><i class="line"></i><i class="mark" style="left:calc(3.5px + (100% - 7px) * ' + ((r.hard - 1) / 31).toFixed(3) + ')"></i></span>' : "";
-    var began = !!gst && gst !== "pre" && !outThisWeek(r);
+    var hardBar = gst === "pre" && r.hard && !out ? '<span class="hm" title="' + ordinal(r.hard) + " of 32 against " + esc(r.pos) + 's: 1st hardest (red), 32nd easiest (green)"><i class="line"></i><i class="mark" style="left:calc(3.5px + (100% - 7px) * ' + ((r.hard - 1) / 31).toFixed(3) + ')"></i></span>' : "";
+    var began = !!gst && gst !== "pre" && !out;
     var right = began ? "" : bits.join(BUL);          // once his game starts the score sits beside the clock (gameBit), and the pre-game data moves into the roll-down
     // Before kickoff the two sides trade places: what is known about him at the left, his game and how hard it is at the right.
     if (right || gb) l3 = '<div class="pr3">' + (!began && right ? '<span class="l">' + right + "</span>" : "") + (gb ? '<span class="l' + (began ? "" : " rt") + '"><span class="gmx">' + gb + "</span>" + hardBar + "</span>" : "") + (began && right ? '<span class="r">' + right + "</span>" : "") + "</div>";
     if (open) {
       var kv = [];
       if (r.pre != null) kv.push(["Projected", "<b>" + n1(r.pre) + "</b> • " + n1(r.pre_sleeper) + " Sleeper"]);
-      if (gst !== "post" && !outThisWeek(r)) kv.push(["Final", "<b>" + n1(r.est_final) + "</b> • " + n1(r.est_sleeper) + " Sleeper"]);
+      if (gst !== "post" && !out) kv.push(["Final", "<b>" + n1(r.est_final) + "</b> • " + n1(r.est_sleeper) + " Sleeper"]);
       if (r.game && r.game.kick) kv.push(["Game", esc(gameName(r)) + (windowName(r.game.kick) === clock(r.game.kick) ? "" : " · " + esc(windowName(r.game.kick))) + " · " + esc(clock(r.game.kick))]);   // a kickoff outside the named windows is written once
       else if (r.club) kv.push(["Game", "No game this week"]);
       if (r.inj) kv.push(["Status", esc(r.inj) + (r.body ? " (" + esc(r.body) + ")" : "")]);
       if (opt.team) kv.push(["Team", esc(teamName(opt.team, true) + star(opt.team)) + (bench ? " (bench: points do not count)" : "")]);
       var subL = preLine(r, true), bitsL = (subL ? ["<span>" + dots(subL) + "</span>"] : []).concat(r.bye ? [tag(r.bye, "blue", "Bye in week " + r.bye)] : []);
-      var sx = (gst && gst !== "pre" && !outThisWeek(r) ? '<div class="prs' + (r.stats ? "" : " none") + '">' + (r.stats ? dots(r.stats) : "No stats yet") + "</div>" : "") + (bitsL.length ? '<div class="prp">' + bitsL.join(BUL) + "</div>" : "");   // the long, labelled pre-game line
+      var sx = (gst && gst !== "pre" && !out ? '<div class="prs' + (r.stats ? "" : " none") + '">' + (r.stats ? dots(r.stats) : outThisWeek(r) ? "Did not play" : "No stats yet") + "</div>" : "") + (bitsL.length ? '<div class="prp">' + bitsL.join(BUL) + "</div>" : "");   // the long, labelled pre-game line
       l4 = sx + '<div class="pr4">' + kv.map(function (p) { return "<span>" + p[0] + "</span><span>" + p[1] + "</span>"; }).join("") + "</div>";
     }
     return '<div class="' + cls + (open ? " open" : "") + '" id="p-' + esc(key) + '" data-act="player" data-k="' + esc(key) + '"' + (opt.c ? ' style="--c:' + opt.c + '"' : "") + ' role="button" aria-expanded="' + open + '">' + mark + '<div class="prc">' +
       '<div class="pr1"><span class="who">' + who + '</span><span class="nums">' + nums + "</span></div>" +
-      (r.game && !outThisWeek(r) ? '<div class="pr2">' + playerBar(r, top) + "</div>" : "") + l3 + l4 + "</div></div>";
+      (r.game && !out ? '<div class="pr2">' + playerBar(r, top) + "</div>" : "") + l3 + l4 + "</div></div>";
   }
 
   // ---------- charts: lines on game time, a list under the chart that is legend, readout and picker in one ----------
