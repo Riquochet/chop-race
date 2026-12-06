@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'd1ace6281c';</script>
+<script>window.CHOP_V2 = 'd5c68a0c3b';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -905,7 +905,9 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var mark = r.game && !out && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : r.game && !out && soon ? '<span class="ps soon" title="His game starts within the hour"></span>' : "<span></span>";
     if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '"><span></span><div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
     var nums = "";
-    if (!out) {
+    if (outThisWeek(r)) {                             // ruled out: projected 0.0; from his game's kickoff he has 0.0 too
+      nums = (gst && gst !== "pre" ? "<b>" + sm("0.0") + "</b>" : "<span></span>") + '<span class="pj" title="Ruled out: projected 0">' + sm("0.0") + "</span>";
+    } else {
       var slp = function (v) { return '<small class="slp">• ' + n1(v) + "</small>"; };
       if (gst === "post") nums = "<b>" + sm(n1(r.now)) + "</b>" + (r.pre != null ? '<span class="pj struck" title="Projected at the week’s first kickoff">' + sm(n1(r.pre)) + "</span>" + slp(r.pre_sleeper) : "<span></span>");
       else if (gst === "in") nums = "<b>" + sm(n1(r.now)) + "</b><b>" + sm(n1(r.est_final)) + "</b>" + slp(r.est_sleeper);
@@ -924,7 +926,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (right || gb) l3 = '<div class="pr3">' + (!began && right ? '<span class="l">' + right + "</span>" : "") + (gb ? '<span class="l' + (began ? "" : " rt") + '"><span class="gmx">' + gb + "</span>" + hardBar + "</span>" : "") + (began && right ? '<span class="r">' + right + "</span>" : "") + "</div>";
     if (open) {
       var kv = [];
-      if (r.pre != null) kv.push(["Projected", "<b>" + n1(r.pre) + "</b> • " + n1(r.pre_sleeper) + " Sleeper"]);
+      if (outThisWeek(r)) kv.push(["Projected", "<b>0.0</b>" + (r.pre != null && +r.pre ? " • " + n1(r.pre) + " before he was ruled out" : "")]);
+      else if (r.pre != null) kv.push(["Projected", "<b>" + n1(r.pre) + "</b> • " + n1(r.pre_sleeper) + " Sleeper"]);
       if (gst !== "post" && !out) kv.push(["Final", "<b>" + n1(r.est_final) + "</b> • " + n1(r.est_sleeper) + " Sleeper"]);
       if (r.game && r.game.kick) kv.push(["Game", esc(gameName(r)) + (windowName(r.game.kick) === clock(r.game.kick) ? "" : " · " + esc(windowName(r.game.kick))) + " · " + esc(clock(r.game.kick))]);   // a kickoff outside the named windows is written once
       else if (r.club) kv.push(["Game", "No game this week"]);
