@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '00980e68c5';</script>
+<script>window.CHOP_V2 = 'bdbedbd44e';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -472,7 +472,9 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   // Ruled out while his game is on (the data already counts him as done, with nothing more to come): shown as finished.
   // Starters out for the week (ruled out or on a bye, no points): the count folds them into "done", as chop_chart does, since
   // they add nothing more; shown, they are "out", so "done" only means a player who has played.
-  function outStarters(t) { var R = (DOC.rosters || {})[t.team]; return R ? (R.rows || []).filter(function (r) { return r.slot === "START" && outThisWeek(r); }).length : 0; }
+  // outStarters(t): starters ruled out whose game has not started yet (or who have no game). Once his game kicks off an
+  // out player counts as done, with 0 points, the same as the feed counts him.
+  function outStarters(t) { var R = (DOC.rosters || {})[t.team]; return R ? (R.rows || []).filter(function (r) { return r.slot === "START" && outThisWeek(r) && (!r.game || (r.game.st || "pre") === "pre"); }).length : 0; }
   function goneOut(r) { return !!r.game && r.game.st === "in" && (r.inj === "Out" || r.inj === "IR"); }
   function paceShown(r) {
     if (goneOut(r)) return paceOf(+r.now || 0, +r.now || 0, +r.pre || 0, 0);
