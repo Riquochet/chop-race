@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '947d9f5dac';</script>
+<script>window.CHOP_V2 = '63b2ce42d5';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -239,7 +239,8 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .pr{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px}
 .ps{align-self:start;justify-self:end;width:7px;height:7px;margin:7px -3px 0 0;border-radius:50%;box-sizing:border-box}   /* small, hard against the text */
 .ps.in{background:#e0393a;box-shadow:0 0 0 2px color-mix(in srgb,#e0393a 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.ps.in{animation:none}}
+.ps.soon{background:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent);animation:pulse 1.6s ease-in-out infinite}   /* kickoff within the hour */
+@media (prefers-reduced-motion:reduce){.ps.in,.ps.soon{animation:none}}
 .tm.open>.tmh .car,.gm.open>.gmh>.car{transform:rotate(90deg)}
 .gmh>.car{grid-column:1;grid-row:1;align-self:center}
 .tmb>.kv,.tmb>.note,.tmb>.plh,.sub.in,.gmb>.plh,.gmb>.note,.inch{margin-left:30px}
@@ -883,7 +884,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       (opt.team ? " " + teamTag(opt.team) : "") + (opt.benchTag && bench ? " " + tag("BENCH", "bench") : "") + (hide || !statusShown(r) ? "" : " " + statusTag(r));
     var cls = "pr" + (bench ? " bench" : "") + (gst === "pre" ? " unplayed" : "") + (opt.cls ? " " + opt.cls : "");
     // At the left of the row: a red pulsing dot while he is in his game.
-    var mark = r.game && !outThisWeek(r) && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : "<span></span>";
+    var soon = r.game && gst === "pre" && +r.game.kick && +r.game.kick - Date.now() / 1000 <= 3600;   // kickoff within the hour (or due and not yet started)
+    var mark = r.game && !outThisWeek(r) && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : r.game && !outThisWeek(r) && soon ? '<span class="ps soon" title="His game starts within the hour"></span>' : "<span></span>";
     if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '"><span></span><div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
     var nums = "";
     if (!outThisWeek(r)) {
@@ -1573,8 +1575,15 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   var lastW = innerWidth;
   addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; if (DOC) render(); } });
   var cdMin = 0;
+  // soonKey(): the kickoffs now within the hour, as one string, so the minute tick redraws only when that set changes.
+  var soonWas = "";
+  function soonKey() {
+    var now = Date.now() / 1000, k = {};
+    Object.keys((DOC && DOC.rosters) || {}).forEach(function (t) { (DOC.rosters[t].rows || []).forEach(function (r) { var g = r.game; if (g && g.st === "pre" && +g.kick && +g.kick - now <= 3600) k[g.kick] = 1; }); });
+    return Object.keys(k).sort().join(",");
+  }
   setInterval(function () {                            // every second: the counting game clocks on screen; each new minute, the kickoff countdown
-    var mn = Math.floor(Date.now() / 60000); if (DOC && mn !== cdMin) { cdMin = mn; renderStatus(); }
+    var mn = Math.floor(Date.now() / 60000); if (DOC && mn !== cdMin) { cdMin = mn; renderStatus(); var sk = soonKey(); if (sk !== soonWas) { soonWas = sk; render(); } }   // a game crossing into its last hour turns its players' dots blue
     document.querySelectorAll(".tick[data-secs]").forEach(function (n) {
       n.textContent = clockText({secs: +n.getAttribute("data-secs"), seen: +n.getAttribute("data-seen"), run: n.getAttribute("data-run") === "1"});
     });
