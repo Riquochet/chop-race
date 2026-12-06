@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '63b2ce42d5';</script>
+<script>window.CHOP_V2 = '00980e68c5';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -432,7 +432,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (c >= 10) return ["var(--yellow)", "In danger: 10% or more to be chopped"];
     return ["var(--green)", "Probably safe: under 10% to be chopped"];
   }
-  function chopPct(v, whole) { v = +v; return (whole ? (v > 0 && v < 1 ? "<1" : String(Math.round(v))) : v.toFixed(1)) + "%"; }
+  // chopPct(v, whole): a chop chance. "whole" (narrow screens) drops the decimal only from 10% up; below that it keeps one.
+  function chopPct(v, whole) { v = +v; return (whole && v.toFixed(1) >= 10 ? String(Math.round(v)) : v.toFixed(1)) + "%"; }
   // Team-level numbers (a team's points, a cushion or gap, a chop chance) are written with the whole part leading and the
   // decimal, and any % sign, set smaller (class dp): the whole number is what the reader needs. A player's points are never
   // written this way: they keep n1(). Text that goes into a title or aria attribute also stays plain.
@@ -1161,7 +1162,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   // The teams through the week. Points: scored (solid) and projected (dashed), thick while a starter plays, thin between,
   // hair-thin once done. Cushion: each team's projected final at every moment up to now, minus the team on the block's.
   function hasChop() { var L = (DOC && DOC.lines) || {}; return Object.keys(L).some(function (k) { return (L[k].cx || []).length > 0; }); }   // the feed carries chop chance through the week
-  function pct0(v) { return v > 0 && v < 1 ? "<1%" : Math.round(v) + "%"; }
+  function pct0(v) { return chopPct(v, true); }   // the chart's chop readout: whole from 10% up, one decimal below
   function raceChart(cushion, w, chop) {                // points; or cushion; or chop chance (each a line per team through the week)
     var T = teams(), xmax = weekMax(), me = myTeam(), series = [], nx = nowX(), cuNow = cushions();
     var cush = {};
