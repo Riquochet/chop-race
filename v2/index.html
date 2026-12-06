@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'a5a41f2afa';</script>
+<script>window.CHOP_V2 = '854aa638b0';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -816,7 +816,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var g = r.game, st = g && (goneOut(r) ? "post" : g.st), pace = paceShown(r);
     if (!g || (outThisWeek(r) && st === "pre")) return '<span class="trk none"></span>';   // ruled out: no bar until kickoff, then his day is done at 0
     var now = Math.max(0, +r.now || 0), pre = r.pre != null ? Math.max(0, +r.pre) : null, fin = Math.max(now, +r.est_final || 0), gl = gridLines(top, [10, 5]);
-    var tk = pre != null ? '<i class="tk" style="left:' + pc(pre / top) + '"></i>' : "";
+    var tk = pre != null && !outThisWeek(r) ? '<i class="tk" style="left:' + pc(pre / top) + '"></i>' : "";   // ruled out: projected 0, so no mark
     if (st === "pre") return '<span class="trk pre" title="Projected ' + n1(pre != null ? pre : fin) + '"><i class="fill" style="--c:' + posColor(r) + ";width:" + pc((pre != null ? pre : fin) / top) + '"></i>' + gl + "</span>";
     if (st === "in") return '<span class="trk" title="' + n1(now) + " so far, " + n1(fin) + " predicted" + (pre != null ? ", " + n1(pre) + " projected" : "") + '"><i class="ghost ' + pace + '" style="width:' + pc(fin / top) + '"></i><i class="fill ' + pace + '" style="width:' + pc(now / top) + '"></i>' + gl + tk + "</span>";
     return '<span class="trk" title="' + n1(now) + " final" + (pre != null ? ", " + n1(pre) + " projected" : "") + '"><i class="fill ' + pace + '" style="width:' + pc(now / top) + '"></i>' + gl + tk + "</span>";
@@ -910,7 +910,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '"><span></span><div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
     var nums = "";
     if (outThisWeek(r)) {                             // ruled out: projected 0.0; from his game's kickoff he has 0.0 too
-      nums = (gst && gst !== "pre" ? "<b>" + sm("0.0") + "</b>" : "<span></span>") + '<span class="pj" title="Ruled out: projected 0">' + sm("0.0") + "</span>";
+      nums = (gst && gst !== "pre" ? "<b>" + sm("0.0") + "</b>" : "<span></span>") + '<span class="pj' + (gst === "post" ? " struck" : "") + '" title="Ruled out: projected 0">' + sm("0.0") + "</span>";   // struck once his game is over, like everyone's
     } else {
       var slp = function (v) { return '<small class="slp">• ' + n1(v) + "</small>"; };
       if (gst === "post") nums = "<b>" + sm(n1(r.now)) + "</b>" + (r.pre != null ? '<span class="pj struck" title="Projected at the week’s first kickoff">' + sm(n1(r.pre)) + "</span>" + slp(r.pre_sleeper) : "<span></span>");
