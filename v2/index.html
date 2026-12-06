@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '299842d62a';</script>
+<script>window.CHOP_V2 = 'd1ace6281c';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -96,16 +96,23 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .hl{font-size:1.25rem;line-height:1.25;font-weight:700;margin:2px 0 4px;text-wrap:balance}
 .hl .nm{color:color-mix(in srgb,var(--tc) 85%,var(--chop-fg))}
 .hs{font-size:.875rem;margin:0 0 4px}
-.need{margin:10px 0 2px;font-size:.78rem}
-.nlab{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
-.nlab span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nlab .nn{color:color-mix(in srgb,var(--c) 85%,var(--chop-fg))}.nlab .nt{color:color-mix(in srgb,var(--tc) 85%,var(--chop-fg));text-align:right}
-.nlab b{color:var(--chop-fg);font-weight:700}
-.nbar{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--chop-grid) 70%,transparent)}
-.nbar i{position:absolute;top:0;bottom:0;left:0;display:block;border-radius:4px}
+/* A chase, read left to right: the sentence says what it must do, the bar shows how far it has come (solid), where its
+   players are expected to take it (pale) and the gap still left to the target (red stripes), and the key under it names each part. */
+.need{margin:12px 0 2px;font-size:.78rem}
+.nlab{margin-bottom:6px;line-height:1.35}
+.nlab .nn{font-weight:700;color:color-mix(in srgb,var(--c) 85%,var(--chop-fg))}.nlab .nt{font-weight:700;color:color-mix(in srgb,var(--tc) 85%,var(--chop-fg))}
+.nlab b{color:var(--chop-fg);font-weight:700}.nlab .ns{color:var(--chop-muted)}
+.nbar{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--chop-grid) 70%,transparent)}
+.nbar i{position:absolute;top:0;bottom:0;left:0;display:block;border-radius:5px}
 .nbar .pale{background:color-mix(in srgb,var(--c) 40%,transparent)}.nbar .has{background:var(--c)}
-.nbar .tgt{left:auto;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--tc)}
-.nsub{color:var(--chop-muted);margin-top:4px}.nsub b{color:var(--chop-fg);font-weight:600}
+.nbar .gap{border-radius:0 5px 5px 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 55%,transparent) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 55%,transparent)}
+.nbar .tgt{left:auto;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--chop-fg)}
+.nkey{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;color:var(--chop-muted)}
+.nkey>span{white-space:nowrap}.nkey b{color:var(--chop-fg);font-weight:600}
+.nkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.nkey .k1{background:var(--c)}.nkey .k2{background:color-mix(in srgb,var(--c) 40%,transparent)}
+.nkey .k3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 70%,transparent) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 60%,transparent)}
+.nkey .ok b{color:var(--green)}.nkey .bad b{color:var(--red)}
 .odds{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:var(--chop-grid);gap:1px}
 .odds i{display:block;height:100%;min-width:1px;background:var(--c)}
 .oddk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.75rem;color:var(--chop-muted)}
@@ -703,12 +710,18 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       if (!allPre && next) {                           // what it comes down to, drawn: one bar per chase
         // chaser's points so far (solid), on to its Final (pale), against the line it must pass (the other team's color)
         var chase = function (a, tgt, tgtTeam) {
-          var top = Math.max(tgt, +a.est_final || 0, +a.now || 0) * 1.04 || 1, need = Math.max(0, tgt - a.now), n = left(a);
+          var now = +a.now || 0, fin = Math.max(now, +a.est_final || 0), top = Math.max(tgt, fin) * 1.04 || 1, need = Math.max(0, tgt - now), n = left(a), short = tgt - fin;
           function pc2(v) { return (Math.max(0, Math.min(1, v / top)) * 100).toFixed(1) + "%"; }
+          var tn = esc(teamName(tgtTeam.team, false) + star(tgtTeam.team));
+          var gap = short > 0 ? '<i class="gap" style="left:' + pc2(fin) + ";width:calc(" + pc2(tgt) + " - " + pc2(fin) + ')"></i>' : "";
+          var end = short > 0 ? '<span class="bad"><i class="k3"></i><b>' + t1(short) + "</b> short of " + t1(tgt) + "</span>"
+                              : '<span class="ok"><b>+' + t1(-short) + "</b> past " + t1(tgt) + "</span>";
           return '<div class="need" style="--c:' + teamColor(a.team) + ";--tc:" + teamColor(tgtTeam.team) + '">' +
-            '<div class="nlab"><span class="nn">' + esc(teamName(a.team, false) + star(a.team)) + " <b>" + t1(a.now) + '</b></span><span class="nt">' + esc(teamName(tgtTeam.team, false) + star(tgtTeam.team)) + " <b>" + t1(tgt) + "</b></span></div>" +
-            '<div class="nbar"><i class="pale" style="width:' + pc2(+a.est_final || 0) + '"></i><i class="has" style="width:' + pc2(+a.now || 0) + '"></i><i class="tgt" style="left:' + pc2(tgt) + '"></i></div>' +
-            '<div class="nsub">needs <b>' + t1(need) + "</b>" + BUL + plural(n, "starter") + " left" + BUL + "heading for " + t1(a.est_final) + "</div></div>";
+            '<div class="nlab"><span class="nn">' + esc(teamName(a.team, false) + star(a.team)) + "</span> needs <b>" + t1(need) + '</b> more to pass <span class="nt">' + tn + "</span>" +
+            ' <span class="ns">(' + t1(tgt) + ")" + BUL + plural(n, "starter") + " left</span></div>" +
+            '<div class="nbar"><i class="pale" style="width:' + pc2(fin) + '"></i><i class="has" style="width:' + pc2(now) + '"></i>' + gap + '<i class="tgt" style="left:' + pc2(tgt) + '"></i></div>' +
+            '<div class="nkey"><span><i class="k1"></i><b>' + t1(now) + "</b> so far</span>" +
+            (fin > now ? '<span><i class="k2"></i><b>' + t1(fin) + "</b> expected</span>" : "") + end + "</div></div>";
         };
         if (left(chop)) h += chase(chop, +next.est_final, next);
         else {                                         // it is finished: the teams still playing and still behind it
