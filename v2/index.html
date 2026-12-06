@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '854aa638b0';</script>
+<script>window.CHOP_V2 = '3c5c45ddee';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -907,7 +907,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     // At the left of the row: a red pulsing dot while he is in his game.
     var soon = r.game && gst === "pre" && +r.game.kick && +r.game.kick - Date.now() / 1000 <= 3600;   // kickoff within the hour (or due and not yet started)
     var mark = r.game && !out && gst === "in" ? '<span class="ps in" title="In his game now"></span>' : r.game && !out && soon ? '<span class="ps soon" title="His game starts within the hour"></span>' : "<span></span>";
-    if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '"><span></span><div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
+    if (hide) return '<div class="' + cls + '" id="p-' + esc(key) + '">' + mark + '<div class="prc"><div class="pr1"><span class="who">' + who + '</span></div><div class="pr2">' + redactTag(redactKind(r)) + "</div></div></div>";
     var nums = "";
     if (outThisWeek(r)) {                             // ruled out: projected 0.0; from his game's kickoff he has 0.0 too
       nums = (gst && gst !== "pre" ? "<b>" + sm("0.0") + "</b>" : "<span></span>") + '<span class="pj' + (gst === "post" ? " struck" : "") + '" title="Ruled out: projected 0">' + sm("0.0") + "</span>";   // struck once his game is over, like everyone's
