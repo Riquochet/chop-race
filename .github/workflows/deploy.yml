@@ -1,5 +1,5 @@
-# Deploys the Chop Race page: index.html from main plus live_doc.json from the data branch.
-# The v1/ and v2/ folders on main (trial pages reading the same ../live_doc.json) are served too, when they exist.
+# Deploys the Chop Race site: the v2 page at the root, live_doc.json from the data branch beside it,
+# the original page at original/, and the v1/ and v2/ folders from main (reading the same ../live_doc.json).
 # Runs on every push to either branch (the recorder pushes data about once a minute while games are live).
 name: Deploy page
 on:
@@ -24,7 +24,18 @@ jobs:
         with: {ref: main, path: site}
       - uses: actions/checkout@v4
         with: {ref: data, path: data}
-      - run: mkdir _site && cp site/index.html site/.nojekyll _site/ && cp data/live_doc.json _site/ && for v in v1 v2; do if [ -d site/$v ]; then cp -R site/$v _site/$v; fi; done
+      # The root address serves the v2 page (Jack, 7 Dec 2026): v2/index.html with its two one-folder-up paths pointed at
+      # the root. The original page moves to original/. If v2 ever stops carrying those paths, the root sends people to v2/.
+      - run: |
+          mkdir -p _site/original && cp site/.nojekyll _site/ && cp data/live_doc.json _site/
+          for v in v1 v2; do if [ -d site/$v ]; then cp -R site/$v _site/$v; fi; done
+          sed "s#CHOP_DATA_URL = 'live_doc.json'#CHOP_DATA_URL = '../live_doc.json'#" site/index.html > _site/original/index.html
+          if grep -q '"\.\./live_doc\.json"' site/v2/index.html; then
+            sed -e 's#"\.\./live_doc\.json"#"live_doc.json"#' -e 's#href="\.\./">the original page#href="original/">the original page#' site/v2/index.html > _site/index.html
+            cp site/v2/version.json _site/
+          else
+            echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=v2/"><a href="v2/">Chop Race</a>' > _site/index.html
+          fi
       - uses: actions/upload-pages-artifact@v5
         with: {path: _site}
       # GitHub sometimes has not listed the artifact yet when the deploy asks for it ("No artifacts named github-pages"):
