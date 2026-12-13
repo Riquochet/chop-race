@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'c82fab9df6';</script>
+<script>window.CHOP_V2 = '6632538f22';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -159,6 +159,7 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .stb.pv p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--chop-muted);font-size:.875rem}
 a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;text-decoration:underline;text-decoration-color:var(--ref);text-decoration-thickness:2px;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
 .olds .story{border-radius:10px;margin-top:6px}
+.stb p.stt{margin:.2rem 0 .6rem}.stt .tag{color:var(--chop-muted);font-size:.68rem}
 /* the ladder */
 .lh{display:grid;grid-template-columns:28px minmax(0,1fr) auto var(--cpw,2.9rem);column-gap:6px;padding:0 8px 2px 7px;font-size:.68rem;color:var(--chop-muted)}
 .lh span:nth-child(n+3){text-align:right}
@@ -778,10 +779,23 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     }
     return out + esc(text.slice(at));
   }
+  // The tag at the foot of a story: when it was written, as the window's short name and the stage, e.g. "TNF - Q2".
+  // A story written before stages existed shows "- Live" or "- Final"; the waiver story and the old day wrap stand alone.
+  var SHORT = {"Thu night": "TNF", "Sun early": "Early", "Sun late": "Late", "Sun night": "SNF", "Mon night": "MNF"};
+  function storyTag(a) {
+    if (a.kind === "waivers" || a.session === "Waivers") return "Waivers";
+    var W = ((DOC && DOC.windows) || []).filter(function (x) { return x.kind === "window" && x.short; });
+    if (!a.session || a.session === "Day wrap") {      // an old day wrap: the window this week that ended last before it was written
+      var d = DOC && a.week === DOC.week && W.filter(function (x) { return x.t1 && x.t1 <= a.t; }).pop();
+      return d ? d.short + " - Final" : "Day wrap";
+    }
+    var w = W.filter(function (x) { return x.label === a.session; })[0];
+    return (w ? w.short : SHORT[a.session] || a.session) + " - " + (a.stage || (a.kind === "live" ? "Live" : "Final"));
+  }
   function storyCard(a, open, act, meta) {
     return '<div class="story"><button type="button" class="sth" data-act="' + act + '" data-k="' + a.t + '" aria-expanded="' + open + '"><b>' + (open ? rich(a.headline, a).replace(/<a /g, "<span ").replace(/<\/a>/g, "</span>") : esc(a.headline.replace(MARK, "$3"))) + "</b><span>" +
       esc(meta) + (open ? "" : ' · <span class="more" style="display:inline">Read</span>') + "</span></button>" +
-      (open ? '<div class="stb">' + (a.paras || []).map(function (t) { return "<p>" + rich(t, a) + "</p>"; }).join("") + "</div>"
+      (open ? '<div class="stb">' + (a.paras || []).map(function (t) { return "<p>" + rich(t, a) + "</p>"; }).join("") + '<p class="stt"><span class="tag">' + esc(storyTag(a)) + "</span></p></div>"
             : act === "story" && !isLive() && a.paras && a.paras[0] ? '<div class="stb pv" data-act="story"><p>' + esc(a.paras[0].replace(MARK, "$3")) + "</p></div>" : "") + "</div>";   // between games: the story's opening lines
   }
   function renderStory() {
