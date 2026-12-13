@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '95e78771f7';</script>
+<script>window.CHOP_V2 = 'fdffb6dd9d';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -254,7 +254,7 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .gmh>.car{grid-column:1;grid-row:1;align-self:center}
 .tmb>.kv,.tmb>.note,.tmb>.plh,.sub.in,.gmb>.plh,.gmb>.note,.inch{margin-left:30px}
 .gmb>.pr{grid-template-columns:22px minmax(0,1fr);padding-left:16px}.gmb>.pr.sel{padding-left:22px}   /* picked: the box grows 6 px out, the text stays put */   /* players sit in from their NFL team heading */   /* the card title sits 10 px left of everything under it */
-.tmb>.kv,.tmb>.note,.tmb>.plh,.tmb>.sub.in,.tmb>.inch{margin-left:36px}.sub.in.bh{margin-left:18px}.tmb>.sub.in.bh{margin-left:24px}.tmb>.pr{grid-template-columns:28px minmax(0,1fr)}
+.tmb>.kv,.tmb>.note,.tmb>.plh,.tmb>.sub.in,.tmb>.inch{margin-left:36px}.sub.in.bh{margin-left:18px}.tmb>.sub.in.bh{margin-left:24px}.inch>.sub:first-child{margin-left:-12px}.tmb>.pr{grid-template-columns:28px minmax(0,1fr)}
 .gmh>.car{margin-left:1px}
 .zt{display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;margin:18px 0 5px 2px}   /* a game window's small title, with more air above it than between its own games */
 .zt>span:first-child{color:var(--chop-muted);opacity:.55}
@@ -1236,7 +1236,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         cells: [n1(t.now), n1(t.est_final), signed(cuNow[t.team]), chopPct(t.chop, !roomy())].concat(roomy() ? [t.pre != null ? n1(t.pre) : "", (cn.left || 0) + "·" + (cn["in"] || 0) + "·" + ((cn.done || 0) - Math.min(cn.done || 0, outStarters(t)))] : [])});
     });
     return lineChart("race-" + (chop ? "o" : cushion ? "c" : "p"), {w: w, h: innerWidth < 560 ? 330 : 400, series: series, wins: DOC.windows, nowX: nx, xmax: xmax, signed: cushion, zeroLabel: "Chop line",
-      team: true, fmt: chop ? pct0 : cushion ? signed : n1, zoomable: true, idle: "Tap a team to pick out its line. Slide across the chart to read " + (chop ? "chop chance" : cushion ? "Cushion" : "points") + " at any moment.",
+      team: true, fmt: chop ? pct0 : cushion ? signed : n1, zoomable: true, idle: "",
       heads: ["Now", "Final", "Cushion", "Chop"].concat(roomy() ? ["Proj", "L·I·D"] : []), vi: chop ? 3 : cushion ? 2 : 1,
       aria: chop ? "Each team's chance of being chopped, in percent, through the week" : cushion ? "Each team's projected points above or below the chop line through the week" : "Points by team through the week, scored and projected"});
   }
@@ -1262,7 +1262,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         paths: [{pts: [{x: 0, pts: f[0].pts}].concat(f, [{x: xmax, pts: f[f.length - 1].pts}]), w: 1, op: 0.85}, {pts: s.act, w: wd}, {pts: s.pro, w: wd, dash: "8 5"}]};
     });
     if (!series.length) return "";
-    return '<div class="sub">Points through the week</div>' + lineChart("team-" + acct, {w: w, h: 250, series: series, wins: DOC.windows, nowX: nowX(), xmax: xmax, zoomable: true, idle: "Tap a player to pick out his line. Slide across the chart to read any moment.", heads: ["Now", "Final", "Proj"], vi: 1,
+    return '<div class="sub">Points by player</div>' + lineChart("team-" + acct, {w: w, h: 250, series: series, wins: DOC.windows, nowX: nowX(), xmax: xmax, zoomable: true, idle: "", heads: ["Now", "Final", "Proj"], vi: 1,
       zoomOk: function (w) { return spans.some(function (q) { return q[0] < +w.x1 && q[1] > +w.x0; }); },   // only windows one of these players plays in
       aria: "Points by player for " + teamName(acct, true) + ", scored and projected"});
   }
@@ -1291,7 +1291,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var wins = [1, 2, 3, 4].map(function (q) { return {kind: "window", label: "Q" + q, short: "Q" + q, x0: (q - 1) * 15, x1: q * 15, kicks: []}; });
     if (nowM > 60) wins.push({kind: "window", label: "OT", short: "OT", x0: 60, x1: Math.max(70, nowM), kicks: []});
     return '<div class="sub">Points by quarter</div>' + lineChart("game-" + g.name, {w: w, h: 230, series: series, wins: wins, nowX: g.st === "in" ? nowM : null, xmax: nowM > 60 ? Math.max(70, nowM) : 60,
-      grid: [{x: 15}, {x: 30, strong: true}, {x: 45}].concat(nowM > 60 ? [{x: 60}] : []), idle: "Slide across the chart to read any moment.", heads: g.st === "in" ? ["Now", "Final", "Proj"] : ["Points", "Proj"], vi: g.st === "in" ? 1 : 0,
+      grid: [{x: 15}, {x: 30, strong: true}, {x: 45}].concat(nowM > 60 ? [{x: 60}] : []), idle: "", heads: g.st === "in" ? ["Now", "Final", "Proj"] : ["Points", "Proj"], vi: g.st === "in" ? 1 : 0,
       aria: "Points for each player in " + g.name + " by quarter"});
   }
 
