@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '6632538f22';</script>
+<script>window.CHOP_V2 = '9bcb8bd848';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -219,7 +219,6 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .pr1 .who b{font-weight:600}
 .pr1 .pos,.pr1 .no{color:var(--chop-muted);font-size:.72rem}
 .pr1 .cb{font-weight:700;font-size:.72rem}
-.pr1 button.cb{all:unset;font-weight:700;font-size:.72rem;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;padding:4px 3px;margin:-4px -3px}
 .flash{animation:flash 1.6s ease-out both;border-radius:8px}
 @keyframes flash{0%,35%{background-color:color-mix(in srgb,var(--yellow) 30%,transparent);box-shadow:0 0 0 2px var(--yellow)}100%{background-color:transparent;box-shadow:0 0 0 2px transparent}}
 @media (prefers-reduced-motion:reduce){.flash{animation-timing-function:step-end}}
@@ -915,7 +914,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     // out: ruled out and his game not yet started (or no game). From his game's kickoff a ruled-out player's day is done: 0 points, shown as finished.
     var out = outThisWeek(r) && (!r.game || gst === "pre");
     var barC = !r.game || out || hide ? "" : gst === "pre" ? posColor(r) : {red: "var(--red)", yellow: "var(--yellow)", green: "var(--green)", blue: "var(--blue)"}[paceShown(r)] || "";
-    var who = '<span class="pos"' + (barC ? ' style="color:' + barC + '"' : "") + ">" + (r.flex ? "FLEX " : "") + esc(r.pos || "") + "</span> <b>" + esc(r.name) + "</b> " + (ctx.charAt(0) === "t" && r.game && r.club && !hide ? '<button type="button" class="cb" data-act="club" data-k="' + esc(r.id) + '" data-g="' + esc(gameName(r)) + '" title="Go to ' + esc(gameName(r)) + '" style="color:' + clubColor(r.club) + '">' + esc(r.club) + "</button>" : '<span class="cb" style="color:' + clubColor(r.club) + '">' + esc(r.club || "FA") + "</span>") + ' <span class="no">#' + esc(r.num) + "</span>" +
+    var who = '<span class="pos"' + (barC ? ' style="color:' + barC + '"' : "") + ">" + (r.flex ? "FLEX " : "") + esc(r.pos || "") + "</span> <b>" + esc(r.name) + "</b> " + '<span class="cb" style="color:' + clubColor(r.club) + '">' + esc(r.club || "FA") + "</span>" + ' <span class="no">#' + esc(r.num) + "</span>" +
       (opt.team ? " " + teamTag(opt.team) : "") + (opt.benchTag && bench ? " " + tag("BENCH", "bench") : "") + (hide || !statusShown(r) ? "" : " " + statusTag(r));
     var cls = "pr" + (bench ? " bench" : "") + (gst === "pre" ? " unplayed" : "") + (opt.cls ? " " + opt.cls : "");
     // At the left of the row: a red pulsing dot while he is in his game.
@@ -1531,11 +1530,6 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     if (act === "update") { pull(); return; }
     if (act === "view") { S.view = k; LS.set("chop-v2-view", k); renderTrend(); return; }
     if (act === "team") { S.team[k] = !S.team[k]; renderHero(); renderRace(); return; }
-    if (act === "club") {                              // an NFL team on a player's row: open that game and show him there
-      var gn = n.getAttribute("data-g"); S.game[gn] = true; renderGames();
-      jump(document.getElementById("p-g:" + gn + "|" + k) ? "p-g:" + gn + "|" + k : "g-" + gn);
-      return;
-    }
     if (act === "game") { var cur = n.getAttribute("aria-expanded") === "true"; S.game[k] = !cur; renderGames(); return; }
     if (act === "player") {
       if (e.target.closest("a,button")) return;
