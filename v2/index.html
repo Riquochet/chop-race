@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'fdffb6dd9d';</script>
+<script>window.CHOP_V2 = 'c82fab9df6';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -1262,7 +1262,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         paths: [{pts: [{x: 0, pts: f[0].pts}].concat(f, [{x: xmax, pts: f[f.length - 1].pts}]), w: 1, op: 0.85}, {pts: s.act, w: wd}, {pts: s.pro, w: wd, dash: "8 5"}]};
     });
     if (!series.length) return "";
-    return '<div class="sub">Points by player</div>' + lineChart("team-" + acct, {w: w, h: 250, series: series, wins: DOC.windows, nowX: nowX(), xmax: xmax, zoomable: true, idle: "", heads: ["Now", "Final", "Proj"], vi: 1,
+    return '<div class="sub bh">Points by player</div>' + lineChart("team-" + acct, {w: w, h: 250, series: series, wins: DOC.windows, nowX: nowX(), xmax: xmax, zoomable: true, idle: "", heads: ["Now", "Final", "Proj"], vi: 1,
       zoomOk: function (w) { return spans.some(function (q) { return q[0] < +w.x1 && q[1] > +w.x0; }); },   // only windows one of these players plays in
       aria: "Points by player for " + teamName(acct, true) + ", scored and projected"});
   }
