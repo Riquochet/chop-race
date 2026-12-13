@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '30b0bb124c';</script>
+<script>window.CHOP_V2 = 'b275273fd0';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -1839,7 +1839,10 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     return r.json();
   }
   async function latest() {                            // the deployed copy, or the data branch's if the deploy has stalled
-    var d = await getDoc(url);
+    var d;
+    // An empty or broken site copy (Pages has served 200 with 0 bytes) counts as a failed fetch: go to the data branch's copy.
+    try { d = await getDoc(url); if (!d || !+d.builtAt) throw new Error("empty"); }
+    catch (e) { if (!RAW) throw e; return await getDoc(RAW); }
     if (RAW && Date.now() / 1000 - (+d.builtAt || 0) > 180) {
       try { var o = await getDoc(RAW); if (+o.builtAt > +d.builtAt) d = o; } catch (e) {}
     }
