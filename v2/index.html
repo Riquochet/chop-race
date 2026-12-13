@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '2ccb94a5a4';</script>
+<script>window.CHOP_V2 = '909a15b36d';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -149,6 +149,7 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .mine select{font:inherit;font-size:.8125rem;font-weight:700;color:var(--tc,var(--chop-fg));background:var(--chop-panel);border:1px solid var(--chop-grid);border-radius:6px;padding:3px 4px;max-width:10.5rem}
 .mine select.unset{font-weight:400;color:var(--chop-muted)}
 .me{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--chop-grid);font-size:.875rem}
+.me>span:not(.mt){color:color-mix(in srgb,var(--risk) 85%,var(--chop-fg))}   /* my line in the color of my stripe on the ladder */
 .me .mt{font-weight:700;color:color-mix(in srgb,var(--tc) 88%,var(--chop-fg));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:11.5rem}
 /* story */
 .story{margin-top:12px;border:1px solid var(--chop-grid);border-radius:14px;background:var(--chop-panel)}
@@ -757,7 +758,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var me = teamRow(myTeam());
     if (me) {
       var c = cu[me.team], onBlock = me.team === chop.team;
-      h += '<div class="me"><span class="mt" style="--tc:' + teamColor(me.team) + '">' + esc(teamName(me.team, false) + star(me.team)) + "</span>" +
+      h += '<div class="me" style="--risk:' + chopRisk(me)[0] + '"><span class="mt" style="--tc:' + teamColor(me.team) + '">' + esc(teamName(me.team, false) + star(me.team)) + "</span>" +
         "<span>" + ordinal(spot(me.team)) + " of " + teams().length + BUL + (allPost ? t1(me.now) + " points" : "<b>" + tSigned(c) + "</b> " + (c < 0 ? "behind" : "cushion") + BUL + "chop " + tPct(me.chop)) + "</span></div>";
     }
     box.innerHTML = h;
