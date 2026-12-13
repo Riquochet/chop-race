@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'f0b7b81904';</script>
+<script>window.CHOP_V2 = 'c998208eb5';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -108,7 +108,7 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .nbar .gap{border-radius:0 5px 5px 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 55%,transparent) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 55%,transparent)}
 .nbar .tgt{left:auto;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--chop-fg)}
 .nkey{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;color:var(--chop-muted)}
-.nkey>span{white-space:nowrap}.nkey b{color:var(--chop-fg);font-weight:600}
+.nw{white-space:nowrap}.nkey>span{white-space:nowrap}.nkey b{color:var(--chop-fg);font-weight:600}
 .nkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .nkey .k1{background:var(--c)}.nkey .k2{background:color-mix(in srgb,var(--c) 40%,transparent)}
 .nkey .k3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 70%,transparent) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 60%,transparent)}
@@ -1370,7 +1370,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     var need = +low.est_final - mine;
     // BANKED carries how far past the line his points so far already are: "BANKED +12.9".
     if (need <= 0) return line(badge.indexOf(">BANKED<") >= 0 ? badge + " <b>" + tSigned(-need) + "</b>" : line(badge, st(tSigned(-need), "banked", true)), lead, wk);
-    return line(badge, lead, "need <b>" + t1(need) + "</b> of " + t1(Math.max(0, +t.est_final - mine)), wk);
+    return line(badge, lead, '<span class="nw">need <b>' + t1(need) + "</b> of " + t1(Math.max(0, +t.est_final - mine)) + " to bank</span>", wk);   // "to bank": what turns the stripe blue
   }
   function teamBody(t, R, w, risk) {
     var st = tState(t);
