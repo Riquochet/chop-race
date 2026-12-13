@@ -30,6 +30,13 @@ jobs:
           for v in v1 v2; do if [ -d site/$v ]; then cp -R site/$v _site/$v; fi; done
           sed "s#CHOP_DATA_URL = 'live_doc.json'#CHOP_DATA_URL = '../live_doc.json'#" site/index.html > _site/original/index.html
           echo '<!doctype html><meta charset="utf-8"><title>The Chopping Block</title><meta http-equiv="refresh" content="0; url=v2/"><script>location.replace("v2/" + location.search + location.hash)</script><a href="v2/">Chop Race</a>' > _site/index.html
+      # Never publish an empty or cut-short site: every page and the data must be there in full, or the run fails
+      # and the last good copy stays up.
+      - run: |
+          for f in _site/v1/index.html _site/v2/index.html _site/original/index.html _site/live_doc.json; do
+            n=$(wc -c < "$f"); if [ "$n" -lt 10000 ]; then echo "::error::$f is only $n bytes"; exit 1; fi
+          done
+          test -s _site/index.html
       - uses: actions/upload-pages-artifact@v5
         with: {path: _site}
       # GitHub sometimes has not listed the artifact yet when the deploy asks for it ("No artifacts named github-pages"):
