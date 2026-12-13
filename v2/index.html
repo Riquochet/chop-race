@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '89accab632';</script>
+<script>window.CHOP_V2 = 'ee4f2a8f1b';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -101,7 +101,7 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .need{margin:12px 0 2px;font-size:.78rem}
 .nlab{margin-bottom:6px;line-height:1.35}
 .nlab .nn{font-weight:700;color:color-mix(in srgb,var(--c) 85%,var(--chop-fg))}.nlab .nt{font-weight:700;color:color-mix(in srgb,var(--tc) 85%,var(--chop-fg))}
-.nlab b{color:var(--chop-fg);font-weight:700}.nlab .ns{color:var(--chop-muted)}.nlab .ng{color:var(--chop-fg);font-weight:600}
+.nlab b{color:var(--chop-fg);font-weight:700}.nlab .ns{color:var(--chop-muted)}.nlab .ng{font-weight:600}.nlab .cc,.nlab .cc .ng{color:color-mix(in srgb,var(--c) 85%,var(--chop-fg))}.nlab .ct .ng{color:color-mix(in srgb,var(--tc) 85%,var(--chop-fg))}   /* numbers in their team's color, like the names */
 .nbar{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--chop-grid) 70%,transparent)}
 .nbar i{position:absolute;top:0;bottom:0;left:0;display:block;border-radius:5px}
 .nbar .pale{background:color-mix(in srgb,var(--c) 40%,transparent)}.nbar .has{background:var(--c)}
@@ -715,7 +715,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
         var chase = function (a, tgt, tgtTeam) {
           var now = +a.now || 0, fin = Math.max(now, +a.est_final || 0), top = Math.max(tgt, fin) * 1.04 || 1, need = Math.max(0, tgt - now), n = left(a), short = tgt - fin;
           // starters still to come, "in game·not started left" (e.g. "3·4 left"), or "done" when none
-          function togo(t) { var c = t.count || {}, i = c["in"] || 0, l = c.left || 0; return '<span class="ns">' + (i + l ? '<b class="ng">' + i + "</b>·<b class=\"ng\">" + l + "</b> left" : "done") + "</span>"; }
+          function togo(t, k) { var c = t.count || {}, i = c["in"] || 0, l = c.left || 0; return '<span class="ns ' + k + '">' + (i + l ? '<b class="ng">' + i + "</b>·<b class=\"ng\">" + l + "</b> left" : "done") + "</span>"; }
           function pc2(v) { return (Math.max(0, Math.min(1, v / top)) * 100).toFixed(1) + "%"; }
           var tn = esc(teamName(tgtTeam.team, false) + star(tgtTeam.team));
           var tNow = Math.abs((+tgtTeam.now || 0) - tgt) >= 0.05 ? +tgtTeam.now || 0 : 0;   // where the other team stands now, when that is not already the target
@@ -729,8 +729,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
           if (short <= 0) key.push([0, '<span class="ok"><b>+' + t1(-short) + "</b> past</span>"]);
           key.push([0, '<span><i class="k5"></i><b>' + t1(tgt) + "</b></span>"]);
           return '<div class="need" style="--c:' + teamColor(a.team) + ";--tc:" + teamColor(tgtTeam.team) + '">' +
-            '<div class="nlab"><span class="nn">' + esc(teamName(a.team, false) + star(a.team)) + '</span> <span class="ns">needs</span> <b>' + t1(need) + "</b>" + BUL + togo(a) +
-            '<br><span class="nt">' + tn + "</span>" + BUL + togo(tgtTeam) + "</div>" +
+            '<div class="nlab"><span class="nn">' + esc(teamName(a.team, false) + star(a.team)) + '</span> <span class="ns">needs</span> <b class="cc">' + t1(need) + "</b>" + BUL + togo(a, "cc") +
+            '<br><span class="nt">' + tn + "</span>" + BUL + togo(tgtTeam, "ct") + "</div>" +
             '<div class="nbar"><i class="pale" style="width:' + pc2(fin) + '"></i><i class="has" style="width:' + pc2(now) + '"></i>' + gap + '<i class="tgt" style="left:' + pc2(tgt) + '"></i>' + (tNow ? '<i class="tnow" style="left:' + pc2(tNow) + '"></i>' : "") + "</div>" +
             '<div class="nkey">' + key.map(function (k) { return k[1]; }).join("") + "</div></div>";
         };
