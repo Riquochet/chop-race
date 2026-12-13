@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'a53b1cf105';</script>
+<script>window.CHOP_V2 = '2ccb94a5a4';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -91,7 +91,7 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .chip[aria-pressed="true"]{color:var(--chop-bg);background:var(--tc);border-color:var(--tc);text-decoration:line-through}
 /* hero: who is on the block */
 .hero{margin-top:14px;padding:14px;border-radius:14px;background:var(--chop-panel);border:1px solid var(--chop-grid)}
-.kick{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.kick{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--chop-fg)}
 .kick.done{color:var(--chop-muted)}
 .hl{font-size:1.25rem;line-height:1.25;font-weight:700;margin:2px 0 4px;text-wrap:balance}
 .hl .nm{color:color-mix(in srgb,var(--tc) 85%,var(--chop-fg))}
@@ -119,7 +119,9 @@ h3{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase
 .odds{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:var(--chop-grid);gap:1px}
 .odds i{display:block;height:100%;min-width:1px;background:var(--c)}
 .oddk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.75rem;color:var(--chop-muted)}
-.oddk b{color:var(--chop-fg);font-weight:600}.oddk .bul{margin:0 -6px}
+.oddk b{color:color-mix(in srgb,var(--risk) 85%,var(--chop-fg));font-weight:600}.oddk .on{color:color-mix(in srgb,var(--c) 85%,var(--chop-fg))}   /* names in team color, chances in the ladder's risk color */
+.hl .hp{color:color-mix(in srgb,var(--risk) 85%,var(--chop-fg));white-space:nowrap}
+.chs{margin-top:12px;padding-top:10px;border-top:1px solid var(--chop-grid)}.oddk .bul{margin:0 -6px}
 .oddk .dot{width:8px;height:8px;margin-right:4px}
 .top .mine{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:.8125rem;color:var(--chop-muted)}   /* right end of the title line, above Redact and Update */
 .top .mine[hidden]{display:none}
@@ -708,7 +710,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       h += '<div class="kick done">Week ' + esc(DOC.week) + ' · final</div><p class="hl">' + nm(chop) + " finished last.</p>";
       h += '<p class="hs">' + t1(chop.now) + " points" + (next ? ", " + t1(next.now - chop.now) + " behind " + nm(next) : "") + ".</p>";
     } else {
-      h += '<div class="kick">' + (allPre ? "Projected chop" : "On the block") + '</div><p class="hl">' + nm(chop) + "</p>";
+      // the team on the block, with its chop chance beside its name (colored as on the ladder)
+      h += '<div class="kick">' + (allPre ? "Projected chop" : "On the block") + '</div><p class="hl">' + nm(chop) + (+chop.chop > 0 ? ' <span class="hp" style="--risk:' + chopRisk(chop)[0] + '">' + tPct(chop.chop) + "</span>" : "") + "</p>";
       var c0 = h.length;                               // the chase bars are drawn under the odds bar (moved below)
       if (!allPre && next) {                           // what it comes down to, drawn: one bar per chase
         // chaser's points so far (solid), on to its Final (pale), against the line it must pass (the other team's color)
@@ -744,11 +747,12 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       if (odds.length) {
         h += '<div class="odds" role="img" aria-label="Each team’s chance of being chopped">' + odds.map(function (t) {
           return '<i style="flex:' + (+t.chop).toFixed(2) + " 1 0;--c:" + teamColor(t.team) + '" title="' + esc(teamName(t.team, true) + " " + chopPct(t.chop)) + '"></i>'; }).join("") + "</div>";
-        var shown = odds.slice(0, 3), rest = odds.slice(3), restSum = rest.reduce(function (s, t) { return s + +t.chop; }, 0);
-        h += '<div class="oddk">' + shown.map(function (t) { return '<span><i class="dot" style="--c:' + teamColor(t.team) + '"></i>' + esc(teamName(t.team, false) + star(t.team)) + " <b>" + tPct(t.chop) + "</b></span>"; }).join('<span class="bul">•</span>') +
-             (rest.length ? '<span class="bul">•</span><span>'  + plural(rest.length, "other") + " <b>" + tPct(restSum) + "</b></span>" : "") + "</div>";
+        var others = odds.filter(function (t) { return t !== chop; });   // the team on the block has its chance up top, beside its name
+        var shown = others.slice(0, 3), rest = others.slice(3), restSum = rest.reduce(function (s, t) { return s + +t.chop; }, 0);
+        h += '<div class="oddk">' + shown.map(function (t) { return '<span style="--c:' + teamColor(t.team) + ";--risk:" + chopRisk(t)[0] + '"><i class="dot"></i><span class="on">' + esc(teamName(t.team, false) + star(t.team)) + "</span> <b>" + tPct(t.chop) + "</b></span>"; }).join('<span class="bul">•</span>') +
+             (rest.length ? '<span class="bul">•</span><span style="--risk:var(--chop-fg)">'  + plural(rest.length, "other") + " <b>" + tPct(restSum) + "</b></span>" : "") + "</div>";
       }
-      h += chaseH;
+      if (chaseH) h += '<div class="chs">' + chaseH + "</div>";   // a rule between the odds and the chase
     }
     var me = teamRow(myTeam());
     if (me) {
