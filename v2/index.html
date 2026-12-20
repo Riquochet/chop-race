@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'f1728240fc';</script>
+<script>window.CHOP_V2 = 'bd23bf64e6';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -424,7 +424,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   function teamTag(a) { return tag(teamName(a, false) + star(a), "team", teamName(a, true), "--tc:" + teamColor(a)); }
   // One order for the whole page, worst first: the block card and the ladder board both read it, so they cannot disagree.
   // By our Chop% (highest first); then the lower Final, the lower points so far, the lower Projected.
-  function worse(a, b) { return (+b.chop || 0) - (+a.chop || 0) || (+a.est_final || 0) - (+b.est_final || 0) || (+a.now || 0) - (+b.now || 0) || (+a.pre || 0) - (+b.pre || 0); }
+  // Place on the ladder = our Final, lowest first, as the root page and chop_chart rank it; chop % only breaks ties.
+  function worse(a, b) { return (+a.est_final || 0) - (+b.est_final || 0) || (+b.chop || 0) - (+a.chop || 0) || (+a.now || 0) - (+b.now || 0) || (+a.pre || 0) - (+b.pre || 0); }
   function ladder() { return teams().slice().sort(worse); }
   function spot(a) { var L = ladder(); for (var i = 0; i < L.length; i++) if (L[i].team === a) return L.length - i; return 0; }   // 1 = safest
   // Cushion: how far a team's Final sits above the team on the block; for that team, how far behind the next one up.
