@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'ac2aa30d08';</script>
+<script>window.CHOP_V2 = '93740969d9';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -288,6 +288,7 @@ a.ref{color:color-mix(in srgb,var(--ref) 78%,var(--chop-fg));font-weight:600;tex
 .gsub{grid-column:2/-1;padding-left:10px;font-size:.72rem;color:var(--chop-muted);display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
 .gsub>span{display:inline-flex;align-items:center;gap:4px}.gsub .tag{top:0;margin:0;vertical-align:middle}
 .gst .tag{margin-right:.35em}
+.gsub .tv{white-space:nowrap;color:var(--chop-fg)}   /* the streaming service */
 .gsub .ld{white-space:nowrap}.gsub .ld b{font-weight:600}
 .gmb{padding:0 12px 10px}
 /* charts */
@@ -1468,6 +1469,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       if (gm.poss) sub.push(tag(gm.poss.club, "team", gm.poss.club + " has the ball", "--tc:" + clubColor(gm.poss.club)) + " " + ballHTML(gm.poss));
       else if (gm.kickoff) sub.push(kickHTML(gm.kickoff));
     }
+    var tv = TV[p[0]] || TV[p[1]];
+    if (tv) sub.push('<span class="tv" title="Where to stream it">' + esc(tv) + "</span>");
     sub.push(g.rows.length ? plural(g.rows.length, "player") : "no players");
     if (!open && g.rows.length && !hid) {              // closed: every player, best first, on as many lines as it takes
       var lead = g.rows.filter(function (r) { return !isRedacted(r); }).sort(function (a, b) { return gm.st === "pre" ? (+b.pre || 0) - (+a.pre || 0) : b.now - a.now; });
@@ -1824,6 +1827,28 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) liveTick(); });
 
+  // ---------- where each game streams: ESPN's scoreboard names the network; the page shows the streaming service ----------
+  var TV = {}, STREAM = {CBS: "Paramount+", NBC: "Peacock", FOX: "Fox One", ESPN: "ESPN", ABC: "ESPN", ESPN2: "ESPN", ESPNU: "ESPN",
+    "PRIME VIDEO": "Prime Video", AMAZON: "Prime Video", NETFLIX: "Netflix", "NFL NETWORK": "NFL+", NFLN: "NFL+", YOUTUBE: "YouTube"};
+  async function tvTick() {                            // once at load, then every 30 minutes
+    try {
+      if (DOC && DOC.week) {
+        var u = window.CHOP_ESPN_URL || "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&dates=2026&week=" + DOC.week;
+        var sb = await fetch(u, {cache: "no-store"}).then(function (x) { return x.ok ? x.json() : null; });
+        if (sb && sb.events) {
+          var next = {};
+          sb.events.forEach(function (e) {
+            var c = (e.competitions || [])[0] || {}, names = [];
+            (c.broadcasts || []).forEach(function (b) { (b.names || []).forEach(function (n) { var v = STREAM[String(n).toUpperCase()] || n; if (names.indexOf(v) < 0) names.push(v); }); });
+            if (names.length) (c.competitors || []).forEach(function (x) { var ab = x.team && x.team.abbreviation; if (ab) next[ESPN_TEAM[ab] || ab] = names.join(" · "); });
+          });
+          if (JSON.stringify(next) !== JSON.stringify(TV)) { TV = next; renderGames(); }
+        }
+      }
+    } catch (e) {}
+    setTimeout(tvTick, DOC && DOC.week ? 30 * 60 * 1000 : 1000);   // before the first data lands: try again in a second
+  }
+
   // ---------- data: the same live_doc.json the original page reads (one folder up), every minute in games, else every 2 ----------
   var url = window.CHOP_DATA_URL || "../live_doc.json", built = 0, pollTimer = 0, verT = Date.now();
   var RAW = window.CHOP_RAW_URL !== undefined ? window.CHOP_RAW_URL : "https://raw.githubusercontent.com/Riquochet/chop-race/data/live_doc.json";
@@ -1885,7 +1910,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     btn.textContent = built !== was ? "Updated" : asked ? "No newer data" : "Couldn’t ask for an update";
     setTimeout(function () { btn.textContent = "Update"; btn.disabled = false; }, 4000);
   }
-  poll(); liveTick();
+  poll(); liveTick(); tvTick();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });   // a phone waking up
 })();
 </script>
