@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = '93740969d9';</script>
+<script>window.CHOP_V2 = '70d3f100f3';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -1459,6 +1459,11 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     });
     return list;
   }
+  // a game's players as "2 starters · 1 bench" (a zero part left out)
+  function split(rows) {
+    var st = rows.filter(function (r) { return r.slot === "START"; }).length, bn = rows.length - st;
+    return [st ? plural(st, "starter") : "", bn ? bn + " bench" : ""].filter(Boolean).join(" · ");
+  }
   function gameCard(g, w) {
     var open = S.game[g.name] != null ? S.game[g.name] : !!g.auto, row = g.g, gm = row ? row.game : {st: g.st, kick: g.kick};
     var p = g.name.split(" vs "), hid = gm.st !== "pre" && p.some(function (c) { return redactOn(c); }), score = {};
@@ -1471,7 +1476,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     }
     var tv = TV[p[0]] || TV[p[1]];
     if (tv) sub.push('<span class="tv" title="Where to stream it">' + esc(tv) + "</span>");
-    sub.push(g.rows.length ? plural(g.rows.length, "player") : "no players");
+    sub.push(g.rows.length ? split(g.rows) : "no players");
     if (!open && g.rows.length && !hid) {              // closed: every player, best first, on as many lines as it takes
       var lead = g.rows.filter(function (r) { return !isRedacted(r); }).sort(function (a, b) { return gm.st === "pre" ? (+b.pre || 0) - (+a.pre || 0) : b.now - a.now; });
       lead.forEach(function (r) { sub.push('<span class="ld"><b style="color:' + clubColor(r.club) + '">' + esc(r.short) + "</b> " + n1(gm.st === "pre" ? r.pre : r.now) + "</span>"); });
@@ -1484,7 +1489,7 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
       else {
         var top = barTop(), sel = S.sel["game-" + g.name] || [];
         g.rows.forEach(function (r, i) {
-          if (!i || g.rows[i - 1].club !== r.club) h += '<div class="sub in"><i class="dot" style="--c:' + clubColor(r.club) + '"></i>' + esc(r.club) + " · " + plural(g.rows.filter(function (x) { return x.club === r.club; }).length, "player") + (i ? "" : '<span class="nf">' + numsHead(g.rows) + "</span>") + "</div>";
+          if (!i || g.rows[i - 1].club !== r.club) h += '<div class="sub in"><i class="dot" style="--c:' + clubColor(r.club) + '"></i>' + esc(r.club) + " · " + split(g.rows.filter(function (x) { return x.club === r.club; })) + (i ? "" : '<span class="nf">' + numsHead(g.rows) + "</span>") + "</div>";
           h += playerRow(r, "g:" + g.name, top, {team: r.acct, benchTag: true, c: clubColor(r.club), cls: sel.indexOf(r.id) >= 0 ? "sel" : sel.length ? "dim" : ""});
         });
         var gc = gameChart(g, w - 56); if (gc) h += '<div class="inch">' + gc + "</div>";
