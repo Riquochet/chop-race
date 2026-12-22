@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'bd23bf64e6';</script>
+<script>window.CHOP_V2 = 'a8891f25f1';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -450,7 +450,8 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
     return ["var(--green)", "Probably safe: under 10% to be chopped"];
   }
   // chopPct(v, whole): a chop chance. "whole" (narrow screens) drops the decimal only from 10% up; below that it keeps one.
-  function chopPct(v, whole) { v = +v; return (whole && v.toFixed(1) >= 10 ? String(Math.round(v)) : v.toFixed(1)) + "%"; }
+  // Whole from 10% up, one decimal below; but never rounded up to 100%: 99.8% stays 99.8% so the column still adds up to 100.
+  function chopPct(v, whole) { v = +v; var d = v.toFixed(1); return (whole && d >= 10 && (d < 99.5 || d >= 100) ? String(Math.round(v)) : d) + "%"; }
   // Team-level numbers (a team's points, a cushion or gap, a chop chance) are written with the whole part leading and the
   // decimal, and any % sign, set smaller (class dp): the whole number is what the reader needs. A player's points are never
   // written this way: they keep n1(). Text that goes into a title or aria attribute also stays plain.
