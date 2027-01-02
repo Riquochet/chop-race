@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The Chopping Block: who is on the block, every team's race through the week, live.">
-<script>window.CHOP_V2 = 'a8891f25f1';</script>
+<script>window.CHOP_V2 = 'eaf88d9180';</script>
 </head><body>
 <title>The Chopping Block</title>
 <style>
@@ -418,12 +418,12 @@ svg.cv{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-sele
   }
   function teamColor(a) { var t = teamRow(a); return t ? "var(--chop-c" + (+t.color) + ")" : "var(--chop-muted)"; }
   function usTeam() { var u = teams().find(function (t) { return String(t.us) === "true"; }); return u && u.team; }
-  function myTeam() { return S.follow && teamRow(S.follow) ? S.follow : usTeam() || (teams()[0] || {}).team; }
+  // Your team: the one picked, else ours; none once ours is chopped and nobody is picked (no star, no line of your own).
+  function myTeam() { return S.follow && teamRow(S.follow) ? S.follow : usTeam() || null; }
   function tState(t) { var c = t.count || {}; return t.st || (!c.left && !c["in"] ? "post" : c["in"] || c.done ? "in" : "pre"); }
   function star(a) { return a === myTeam() ? " ★" : ""; }   // beside Your team's name wherever it is written
   function teamTag(a) { return tag(teamName(a, false) + star(a), "team", teamName(a, true), "--tc:" + teamColor(a)); }
   // One order for the whole page, worst first: the block card and the ladder board both read it, so they cannot disagree.
-  // By our Chop% (highest first); then the lower Final, the lower points so far, the lower Projected.
   // Place on the ladder = our Final, lowest first, as the root page and chop_chart rank it; chop % only breaks ties.
   function worse(a, b) { return (+a.est_final || 0) - (+b.est_final || 0) || (+b.chop || 0) - (+a.chop || 0) || (+a.now || 0) - (+b.now || 0) || (+a.pre || 0) - (+b.pre || 0); }
   function ladder() { return teams().slice().sort(worse); }
